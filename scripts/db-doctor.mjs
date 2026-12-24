@@ -2,8 +2,9 @@
  * Build-time database diagnostic.
  *
  * Runs during `npm run build` on the Vercel build image, which has unrestricted
- * outbound internet access. This lets us verify the DATABASE_URL that the app
- * will use at runtime, and prints the result into the build log.
+ * outbound internet access. It verifies DATABASE_URL and, when that fails, probes
+ * the known Supabase pooler cluster/username combinations so the correct
+ * connection string can be identified from the build log.
  *
  * It never fails the build: every problem is reported and the script exits 0 so
  * a diagnostic can never break a deployment.
@@ -29,21 +30,40 @@ try {
   process.exit(0);
 }
 
+const projectRef = (u.hostname.match(/^db\.([a-z0-9]+)\.supabase\.co$/) || [])[1]
+  || (u.username.match(/^postgres\.([a-z0-9]+)$/) || [])[1]
+  || process.env.SUPABASE_PROJECT_REF
+  || "";
+
 L(`host=${u.hostname} port=${u.port || 5432} user=${u.username} database=${u.pathname.slice(1)}`);
 L(`password present=${u.password ? "yes (len " + u.password.length + ")" : "NO"} query="${u.search}"`);
+L(`derived projectRef="${projectRef}"`);
 
-// 1. DNS — does the hostname resolve to IPv4? (Vercel lambdas commonly cannot
-//    reach IPv6-only hosts, which is the classic Supabase-on-Vercel failure.)
+async function tryConnect(label, connectionString, ssl) {
+  const pool = new Pool({ connectionString, ssl, max: 1, connectionTimeoutMillis: 12000 });
+  try {
+    const r = await pool.query(
+      "select current_database() db, current_user usr, (select count(*)::int from information_schema.tables where table_schema='public') tables"
+    );
+    L(`CONNECT OK [${label}] -> ${JSON.stringify(r.rows[0])}`);
+    return true;
+  } catch (e) {
+    L(`CONNECT FAILED [${label}] -> ${e.code || ""} ${e.message}`);
+    return false;
+  } finally {
+    await pool.end().catch(() => {});
+  }
+}
+
+// --- Phase 1: the configured DATABASE_URL, exactly as the app opens it ---
 for (const fn of ["resolve4", "resolve6"]) {
   try {
-    const addrs = await dns[fn](u.hostname);
-    L(`DNS ${fn} -> ${JSON.stringify(addrs)}`);
+    L(`DNS ${fn} -> ${JSON.stringify(await dns[fn](u.hostname))}`);
   } catch (e) {
     L(`DNS ${fn} -> FAILED (${e.code || e.message})`);
   }
 }
 
-// 2. Raw TCP reachability
 const port = Number(u.port || 5432);
 await new Promise((resolve) => {
   const s = net.connect({ host: u.hostname, port });
@@ -54,31 +74,38 @@ await new Promise((resolve) => {
   s.on("error", (e) => done("ERROR " + e.code + " " + e.message));
 });
 
-// 3. Real pg connection, exactly as the app opens it
 const stripped = new URL(raw);
 ["sslmode", "sslrootcert", "sslcert", "sslkey"].forEach((p) => stripped.searchParams.delete(p));
 
-const variants = [
-  { label: "app settings (ssl rejectUnauthorized:false, sslmode stripped)", cfg: { connectionString: stripped.toString(), ssl: { rejectUnauthorized: false } } },
-  { label: "no explicit ssl option, sslmode stripped", cfg: { connectionString: stripped.toString() } },
-];
+if (await tryConnect("configured URL, app settings", stripped.toString(), { rejectUnauthorized: false })) {
+  L("RESULT: database connection SUCCEEDED with the configured DATABASE_URL");
+  process.exit(0);
+}
 
-for (const v of variants) {
-  const pool = new Pool({ ...v.cfg, max: 1, connectionTimeoutMillis: 15000 });
-  try {
-    const r = await pool.query(
-      "select current_database() db, current_user usr, (select count(*)::int from information_schema.tables where table_schema='public') tables"
-    );
-    L(`CONNECT OK [${v.label}] -> ${JSON.stringify(r.rows[0])}`);
-    await pool.end();
-    L("RESULT: database connection SUCCEEDED");
-    process.exit(0);
-  } catch (e) {
-    L(`CONNECT FAILED [${v.label}] -> ${e.code || ""} ${e.message}`);
-  } finally {
-    await pool.end().catch(() => {});
+L("configured DATABASE_URL failed — probing known Supabase pooler combinations");
+
+// --- Phase 2: probe pooler clusters and username forms ---
+// The password is taken from the configured URL, so no secret is hard-coded.
+const password = u.password;
+const region = process.env.SUPABASE_REGION || "ap-southeast-1";
+const clusters = ["aws-0", "aws-1", "aws-2"];
+const users = projectRef ? [`postgres.${projectRef}`, "postgres"] : ["postgres"];
+const ports = [6543, 5432];
+
+for (const cluster of clusters) {
+  const host = `${cluster}-${region}.pooler.supabase.com`;
+  for (const p of ports) {
+    for (const user of users) {
+      const cs = `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:${p}/postgres`;
+      const ok = await tryConnect(`${host}:${p} user=${user}`, cs, { rejectUnauthorized: false });
+      if (ok) {
+        L(`RESULT: WORKABLE CONNECTION STRING FOUND -> postgresql://${user}:<password>@${host}:${p}/postgres`);
+        L(`RESULT: set DATABASE_URL to that (with the real password)`);
+        process.exit(0);
+      }
+    }
   }
 }
 
-L("RESULT: database connection FAILED with every variant");
+L("RESULT: every combination failed");
 process.exit(0);
