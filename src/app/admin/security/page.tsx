@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { adminSessions, adminUsers, auditLogs, loginAttempts } from "@/db/schema";
 import { requirePerm } from "@/lib/admin/auth";
 import { getSettings } from "@/lib/admin/settings";
+import { getMaintenance } from "@/lib/maintenance";
 import { revokeAllSessionsAction, saveSecuritySettingsAction, toggleMaintenanceAction } from "@/app/admin/actions";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
@@ -15,6 +16,7 @@ export const metadata = { title: "Security" };
 export default async function SecurityPage() {
   const viewer = await requirePerm("security", "view");
   const config = await getSettings();
+  const maintenance = await getMaintenance();
   const canConfigure = viewer.permissions["*"]?.includes("*") || (viewer.permissions["security"] ?? []).includes("configure");
 
   const [failed, attempts, sessions, lockouts, permissionChanges] = await Promise.all([
@@ -71,11 +73,11 @@ export default async function SecurityPage() {
           <div className="grid gap-4">
             <div>
               <p className="text-sm font-semibold text-brand-900 dark:text-slate-100">Maintenance mode</p>
-              <p className="mb-2 text-xs text-brand-500 dark:text-slate-500">Current state: <Badge tone={config.system.maintenanceMode ? "bad" : "good"}>{config.system.maintenanceMode ? "public site hidden" : "public site live"}</Badge></p>
+              <p className="mb-2 text-xs text-brand-500 dark:text-slate-500">Current state: <Badge tone={maintenance.enabled ? "bad" : "good"}>{maintenance.enabled ? "public site hidden" : "public site live"}</Badge></p>
               <form action={toggleMaintenanceAction} className="flex items-center gap-2">
-                <input type="hidden" name="enabled" value={config.system.maintenanceMode ? "false" : "true"} />
-                <ConfirmButton danger={!config.system.maintenanceMode} message={config.system.maintenanceMode ? "Re-enable the public website?" : "Hide the public website behind a maintenance page?"}>
-                  {config.system.maintenanceMode ? "Disable maintenance mode" : "Enable maintenance mode"}
+                <input type="hidden" name="enabled" value={maintenance.enabled ? "false" : "true"} />
+                <ConfirmButton danger={!maintenance.enabled} message={maintenance.enabled ? "Re-enable the public website?" : "Hide the public website behind a maintenance page?"}>
+                  {maintenance.enabled ? "Disable maintenance mode" : "Enable maintenance mode"}
                 </ConfirmButton>
               </form>
             </div>

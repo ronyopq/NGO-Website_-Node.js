@@ -8,13 +8,24 @@
  * Format: MAJOR.MINOR.PATCH — see CHANGELOG below for what each release meant.
  */
 
-export const APP_VERSION = "2.4.0";
+export const APP_VERSION = "2.4.1";
 export const APP_VERSION_DATE = "2026-12-24";
 
 export type Release = { version: string; date: string; title: string; notes: string[] };
 
 /** Newest first. Shown under Dashboard → At a Glance and Tools → Version. */
 export const CHANGELOG: Release[] = [
+  {
+    version: "2.4.1",
+    date: "2026-12-24",
+    title: "Fixed: the website could stay stuck on the maintenance screen after the switch was turned off",
+    notes: [
+      "Fixed a fault where turning maintenance mode OFF in Settings → Maintenance mode left the public website behind the maintenance screen. The older switch on the Security and System screens was being combined with the new one using “or”, so once it had been switched on it kept the whole website hidden no matter what the real switch said",
+      "There is now one authoritative switch. When the maintenance settings have been saved, they are the only thing that decides whether the website is up; the older switch is consulted only on a site that has never saved the new settings, so an upgrade cannot end a maintenance period early",
+      "Switching maintenance mode on or off from ANY screen — Settings, Security, Site Health or the new dashboard — now keeps both stored switches in step, so they can never disagree again",
+      "The dashboard, the settings centre, the Security screen and Site Health now all report the same state as the public website",
+    ],
+  },
   {
     version: "2.4.0",
     date: "2026-12-24",

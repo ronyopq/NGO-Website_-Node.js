@@ -167,7 +167,11 @@ export function SettingsEditor({
   const [importText, setImportText] = useState("");
   const [importOpen, setImportOpen] = useState(false);
 
-  const maintenanceOn = Boolean(values.maintenance?.enabled) || Boolean(values.system?.maintenanceMode);
+  // The saved maintenance switch is the one that counts (see src/lib/maintenance.ts).
+  const maintenanceOn =
+    values.maintenance?.enabled !== undefined && values.maintenance?.enabled !== null
+      ? Boolean(values.maintenance?.enabled)
+      : Boolean(values.system?.maintenanceMode);
 
   const visible = useMemo(() => groups.filter((g) => g.tab === tab), [groups, tab]);
   const searching = query.trim().length > 1;
