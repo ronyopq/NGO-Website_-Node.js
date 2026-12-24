@@ -5,6 +5,7 @@ import { ChevronRight, SectionTitle } from "@/components/ui";
 import { CtaBand, PageBanner } from "@/components/site-blocks";
 import { opt } from "@/lib/img";
 import { COUNTRIES, getCountry } from "@/content/extra";
+import { getSiteText } from "@/lib/site-text";
 
 /**
  * Global Presence → a country office (Bangladesh, Kenya).
@@ -28,6 +29,7 @@ export function generateCountryParams() {
 export async function CountryPage({ slug }: { slug: string }) {
   const country = getCountry(slug);
   if (!country) notFound();
+  const text = await getSiteText();
 
   const others = COUNTRIES.filter((c) => c.slug !== country.slug);
 
@@ -85,7 +87,7 @@ export async function CountryPage({ slug }: { slug: string }) {
 
       <section className="bg-surface py-[50px] md:py-[90px]">
         <div className="site-container">
-          <SectionTitle className="mb-8">What we do in {country.name}</SectionTitle>
+          <SectionTitle className="mb-8">{text.countryWhatWeDo} {country.name}</SectionTitle>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {country.highlights.map((item, index) => (
               <article
@@ -107,7 +109,7 @@ export async function CountryPage({ slug }: { slug: string }) {
 
       <section className="py-[50px] md:py-[90px]">
         <div className="site-container">
-          <SectionTitle className="mb-8">Where else we work</SectionTitle>
+          <SectionTitle className="mb-8">{text.countryWhereElse}</SectionTitle>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {others.map((other) => (
               <Link

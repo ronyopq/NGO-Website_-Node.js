@@ -118,7 +118,7 @@ export const CONTENT_SECTIONS: SectionSpec[] = [
       { key: "showNewsletter", label: "Show the newsletter sign-up", type: "toggle" },
       { key: "newsletterTitle", label: "Newsletter title", type: "text" },
       { key: "copyrightText", label: "Copyright text", type: "text" },
-      { key: "showVersion", label: "Show the version number", type: "toggle", hint: "Adds a small “v2.1.0” next to the copyright line in the footer." },
+      { key: "showVersion", label: "Show the version number", type: "toggle", hint: "Adds a small “v2.2.0” next to the copyright line in the footer." },
       { key: "creditText", label: "Extra credit line", type: "text" },
     ],
   },

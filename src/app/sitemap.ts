@@ -44,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/photo-gallery",
     "/video-gallery",
     "/eoi-and-tender",
+    "/donors-and-partners",
     "/bangladesh",
     "/kenya",
     "/switzerland/our-leadership",

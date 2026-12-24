@@ -199,6 +199,9 @@ export const DEFAULT_SETTINGS = {
     maintenanceMessage: "The website is temporarily unavailable for scheduled maintenance. Please try again shortly.",
     stopScheduledPublishing: false,
   },
+  siteText: {
+    leadershipTeamHeading: "",
+  },
 };
 
 export type SettingsKey = keyof typeof DEFAULT_SETTINGS;

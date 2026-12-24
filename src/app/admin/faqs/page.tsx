@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, Card, PageHeader, Stat } from "@/components/admin/kit";
+import { SyncNote } from "@/components/admin/sync-note";
 import { FaqManager } from "@/components/admin/collections/faq-manager";
 import { requirePerm } from "@/lib/admin/auth";
 import { can } from "@/lib/admin/rbac";
@@ -48,6 +49,7 @@ export default async function FaqsPage() {
         <Stat label="Public address" value="/faq" hint="Shown in the footer menu" />
       </div>
 
+      <SyncNote type="faq" label="Questions" count={faqs.length} publicHref="/faq" publicLabel="the FAQ page" canRestore={canEdit} />
       <FaqManager
         faqs={faqs}
         canCreate={canCreate}

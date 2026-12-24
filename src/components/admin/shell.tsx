@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { logoutAction } from "@/app/admin/actions";
 import { APP_VERSION, versionLabel } from "@/lib/version";
 import { WpIcon } from "@/components/admin/wp/icons";
+import { AdminNavProgress } from "@/components/admin/nav-progress";
 import type { AdminMenuItem } from "@/lib/admin/menu";
 
 export type ShellNavItem = { href: string; label: string; exact?: boolean; permission?: boolean };
@@ -54,6 +55,7 @@ export function AdminShell({
   siteUrl: string;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [folded, setFolded] = useState(false);
   const [theme, setTheme] = useState(user.theme ?? "light");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -67,6 +69,41 @@ export function AdminShell({
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<{ label: string; module: string; href: string }[]>([]);
+
+  /* Keep the cursor responsive: the next screen is fetched while you are still
+     looking at this one. One small batch after first paint, then each menu item
+     is prefetched as soon as the pointer or focus reaches it. */
+  const prefetched = useRef<Set<string>>(new Set());
+  const warm = useCallback(
+    (href: string) => {
+      if (!href || !href.startsWith("/admin") || prefetched.current.has(href)) return;
+      prefetched.current.add(href);
+      try {
+        router.prefetch(href);
+      } catch {
+        /* prefetching is an optimisation, never an error */
+      }
+    },
+    [router],
+  );
+
+  useEffect(() => {
+    const hrefs = Array.from(new Set(menu.flatMap((item) => [item.href, ...(item.children ?? []).map((c) => c.href)])));
+    let cancelled = false;
+    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+    const run = () => {
+      hrefs.forEach((href, index) => {
+        setTimeout(() => {
+          if (!cancelled) warm(href);
+        }, index * 90);
+      });
+    };
+    if (idle) idle(run, { timeout: 2500 });
+    else setTimeout(run, 400);
+    return () => {
+      cancelled = true;
+    };
+  }, [menu, warm]);
 
   const searchRef = useRef<HTMLInputElement>(null);
   const noticeRef = useOutside(() => setNoticeOpen(false));
@@ -169,6 +206,7 @@ export function AdminShell({
 
   return (
     <div className={`wp-admin${folded ? " menu-folded" : ""}${drawerOpen ? " drawer-open" : ""}`}>
+      <AdminNavProgress />
       {/* ============================ Admin bar ============================ */}
       <div id="wpadminbar" role="navigation" aria-label="Admin bar">
         <div className="ab-left">
@@ -332,7 +370,10 @@ export function AdminShell({
                 <li
                   key={item.key}
                   className={`wp-has-submenu${current ? " current wp-has-current-submenu" : ""}`}
-                  onMouseEnter={() => setHoverKey(item.key)}
+                  onMouseEnter={() => {
+                    setHoverKey(item.key);
+                    warm(item.href);
+                  }}
                   onMouseLeave={() => setHoverKey((key) => (key === item.key ? null : key))}
                 >
                   <Link href={item.href} className="menu-top" onClick={() => setHoverKey(null)}>
@@ -362,7 +403,12 @@ export function AdminShell({
                     <ul className={`wp-submenu wp-submenu-open${openGroups.includes(item.key) ? " is-expanded" : ""}`}>
                       {item.children.map((child) => (
                         <li key={child.href} className={isCurrentChild(child.href) ? "current" : undefined}>
-                          <Link href={child.href} className={isCurrentChild(child.href) ? "current" : undefined}>
+                          <Link
+                            href={child.href}
+                            className={isCurrentChild(child.href) ? "current" : undefined}
+                            onMouseEnter={() => warm(child.href)}
+                            onFocus={() => warm(child.href)}
+                          >
                             {child.label}
                             {child.badge && child.badge > 0 ? <span className="wp-submenu-badge">{child.badge}</span> : null}
                           </Link>
@@ -376,7 +422,7 @@ export function AdminShell({
                       <li className="wp-submenu-head">{item.label}</li>
                       {item.children?.map((child) => (
                         <li key={child.href}>
-                          <Link href={child.href} onClick={() => setHoverKey(null)}>
+                          <Link href={child.href} onClick={() => setHoverKey(null)} onMouseEnter={() => warm(child.href)}>
                             {child.label}
                             {child.badge && child.badge > 0 ? <span className="wp-submenu-badge">{child.badge}</span> : null}
                           </Link>

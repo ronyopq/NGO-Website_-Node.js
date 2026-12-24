@@ -6,7 +6,8 @@ import { db } from "@/db";
 import { contentItems } from "@/db/schema";
 import { actionGuard, audit } from "@/lib/admin/auth";
 import { slugify } from "@/lib/auth";
-import { PHOTO_ALBUMS, PROJECTS, PUBLICATIONS, TENDERS } from "@/content/extra";
+import { PHOTO_ALBUMS, PROJECTS, PUBLICATIONS, TENDERS, PARTNERS } from "@/content/extra";
+import { restoreOriginalList } from "@/lib/admin/materialise";
 import type { ListKind } from "@/lib/admin/site-lists";
 
 export type ActionState = { error?: string; success?: string };
@@ -21,12 +22,14 @@ const PUBLIC_PATHS: Record<ListKind, string[]> = {
   document: ["/reports-and-publications", "/our-impact"],
   tender: ["/eoi-and-tender", "/get-involved"],
   album: ["/photo-gallery"],
+  partner: ["/donors-and-partners", "/donors-and-partners", "/"],
 };
 const ADMIN_PATHS: Record<ListKind, string[]> = {
   project: ["/admin/projects"],
   document: ["/admin/reports"],
   tender: ["/admin/tenders"],
   album: ["/admin/gallery"],
+  partner: ["/admin/partners"],
 };
 
 function refresh(kind: ListKind) {
@@ -44,7 +47,7 @@ function fail(message: string): ActionState {
 
 function readKind(value: FormDataEntryValue | null): ListKind | null {
   const kind = String(value || "");
-  return kind === "project" || kind === "document" || kind === "tender" || kind === "album" ? kind : null;
+  return kind === "project" || kind === "document" || kind === "tender" || kind === "album" || kind === "partner" ? kind : null;
 }
 
 async function nextOrder(kind: ListKind): Promise<number> {
@@ -291,6 +294,26 @@ export async function importListAction(_prev: ActionState, formData: FormData): 
       });
       created += 1;
     }
+  } else if (kind === "partner") {
+    for (const item of PARTNERS) {
+      await db.insert(contentItems).values({
+        type: "partner",
+        title: item.name.slice(0, 220),
+        slug: slugify(item.name).slice(0, 220),
+        summary: "",
+        body: "",
+        imageUrl: item.logo,
+        category: item.category,
+        region: "",
+        status: "published",
+        data: { enabled: true, url: item.href },
+        sortOrder: created,
+        createdBy: guard.id,
+        updatedBy: guard.username,
+        publishedAt: new Date(),
+      });
+      created += 1;
+    }
   } else if (kind === "project") {
     for (const item of PROJECTS) {
       await db.insert(contentItems).values({
@@ -316,4 +339,19 @@ export async function importListAction(_prev: ActionState, formData: FormData): 
   await audit({ user: guard, action: `${kind}.imported`, module: "content", meta: { created } });
   if (created === 0) return ok(kind, "There was nothing to import from the current website.");
   return ok(kind, `${created} item${created === 1 ? "" : "s"} imported from the current website. You can now edit each one.`);
+}
+
+/** Puts one list back to the copy that ships with the site. */
+export async function restoreListAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const guard = await actionGuard("content", "edit");
+  if ("error" in guard) return fail(guard.error);
+  const kind = readKind(formData.get("kind"));
+  const type = str(formData.get("type"), 40) || kind || "";
+  if (!type) return fail("Unknown list.");
+
+  const created = await restoreOriginalList(type, guard.username);
+  await audit({ user: guard, action: `${type}.restored`, module: "content", meta: { created } });
+  if (kind) refresh(kind);
+  revalidatePath("/admin");
+  return { success: `The original content is back — ${created} item${created === 1 ? "" : "s"} restored.` };
 }

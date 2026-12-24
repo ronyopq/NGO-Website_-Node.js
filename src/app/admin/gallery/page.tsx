@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, PageHeader, Stat } from "@/components/admin/kit";
+import { SyncNote } from "@/components/admin/sync-note";
 import { ListManager, type ListConfig } from "@/components/admin/collections/list-manager";
 import { requirePerm } from "@/lib/admin/auth";
 import { can } from "@/lib/admin/rbac";
@@ -77,6 +78,7 @@ export default async function GalleryPage() {
         <Stat label="With a cover" value={items.filter((i) => i.image).length} hint="Shown on the gallery page" />
         <Stat label="Public address" value="/photo-gallery" hint="In the main menu" />
       </div>
+      <SyncNote type="album" label="Albums" count={items.length} publicHref="/photo-gallery" publicLabel="Photo Gallery" canRestore={canEdit} />
       <ListManager config={CONFIG} items={items} canCreate={canCreate} canEdit={canEdit} canDelete={canDelete} />
     </>
   );

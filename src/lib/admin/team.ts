@@ -4,6 +4,7 @@ import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { contentItems, type ContentItem } from "@/db/schema";
 import { members as refMembers } from "@/content/ref";
+import { ensureSiteMaterialised, isMaterialised } from "@/lib/admin/materialise";
 import { COUNTRY_LEADERSHIP, type CountrySlug } from "@/content/extra";
 
 /**
@@ -64,12 +65,15 @@ function toMember(row: ContentItem): TeamMember {
 /** What the public leadership page renders. Cached per request. */
 export const getTeam = cache(async (): Promise<TeamMember[]> => {
   try {
+    await ensureSiteMaterialised();
     const rows = await db
       .select()
       .from(contentItems)
       .where(and(eq(contentItems.type, "team"), isNull(contentItems.deletedAt)))
       .orderBy(asc(contentItems.sortOrder), asc(contentItems.title));
-    if (rows.length > 0) return rows.map(toMember).filter((m) => m.enabled);
+    // Once the database owns the content, an empty list really means "nobody":
+    // the website and the admin always agree.
+    if (rows.length > 0 || (await isMaterialised())) return rows.map(toMember).filter((m) => m.enabled);
   } catch (error) {
     console.error("getTeam failed", error);
   }
@@ -139,6 +143,7 @@ export function referenceTeam(): TeamMember[] {
 }
 
 export async function listTeamForAdmin(): Promise<TeamMember[]> {
+  await ensureSiteMaterialised();
   const rows = await db
     .select()
     .from(contentItems)

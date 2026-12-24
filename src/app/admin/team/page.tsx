@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, Card, PageHeader, Stat } from "@/components/admin/kit";
+import { SyncNote } from "@/components/admin/sync-note";
 import { TeamManager } from "@/components/admin/team/team-manager";
 import { requirePerm } from "@/lib/admin/auth";
 import { can } from "@/lib/admin/rbac";
@@ -58,6 +59,7 @@ export default async function TeamPage() {
         <Stat label="Hidden" value={members.length - shown} hint="Saved but not published" />
       </div>
 
+      <SyncNote type="team" label="Team" count={members.length} publicHref="/about-us/our-leadership" publicLabel="Our Leadership" canRestore={canEdit} />
       <TeamManager
         members={members.map((m) => ({
           id: m.id,
