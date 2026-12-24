@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { describeSaving, loadOptimiseOptions, prepareUploads } from "@/lib/image-optimise";
 
 export type MediaCard = {
   id: number;
@@ -56,6 +57,7 @@ export function MediaLibrary({ items: initialItems, total, page, pages, stats, s
   const [selected, setSelected] = useState<number | null>(null);
   const [checked, setChecked] = useState<number[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [uploadStage, setUploadStage] = useState<string>("");
   const [dragOver, setDragOver] = useState(false);
   const [message, setMessage] = useState<{ tone: "good" | "bad"; text: string } | null>(null);
   const [search, setSearch] = useState(query.search);
@@ -85,21 +87,29 @@ export function MediaLibrary({ items: initialItems, total, page, pages, stats, s
     if (files.length === 0) return;
     setUploading(true);
     setMessage(null);
-    const body = new FormData();
-    files.forEach((file) => body.append("files", file));
     try {
+      // Pictures are resized and re-encoded in the browser first, so a 5 MB
+      // photo off a phone becomes a few hundred kilobytes before it is sent.
+      setUploadStage("Optimising…");
+      const prepared = await prepareUploads(files, await loadOptimiseOptions());
+      const body = new FormData();
+      prepared.files.forEach((file) => body.append("files", file));
+      setUploadStage("Uploading…");
+
       const response = await fetch("/api/admin/media", { method: "POST", body });
       const data = await response.json();
       if (!response.ok) {
         setMessage({ tone: "bad", text: data.error || "The upload failed." });
       } else {
-        setMessage({ tone: data.errors?.length ? "bad" : "good", text: [data.success, ...(data.errors ?? [])].join(" ") });
+        const saving = prepared.savedBytes > 0 ? ` Images optimised: ${describeSaving(prepared)}` : "";
+        setMessage({ tone: data.errors?.length ? "bad" : "good", text: [data.success + saving, ...(data.errors ?? [])].join(" ") });
         router.refresh();
       }
     } catch {
       setMessage({ tone: "bad", text: "The upload failed. Check your connection and try again." });
     } finally {
       setUploading(false);
+      setUploadStage("");
       if (fileRef.current) fileRef.current.value = "";
     }
   }
@@ -228,7 +238,7 @@ export function MediaLibrary({ items: initialItems, total, page, pages, stats, s
           {canCreate ? (
             <>
               <button type="button" className="button button-primary" onClick={() => fileRef.current?.click()} disabled={uploading}>
-                {uploading ? "Uploading…" : "Add New"}
+                {uploading ? uploadStage || "Uploading…" : "Add New"}
               </button>
               <input
                 ref={fileRef}

@@ -66,13 +66,24 @@ const MENU: MenuSpec[] = [
     children: [
       { label: "All Posts", href: "/admin/content?tab=posts", module: "content" },
       { label: "Add New Post", href: "/admin/content?tab=posts&new=1", module: "content" },
+      { label: "Pages", href: "/admin/pages", module: "content" },
+      { label: "Team", href: "/admin/team", module: "content" },
+      { label: "Projects", href: "/admin/projects", module: "content" },
+      { label: "Thematic Areas", href: "/admin/thematic", module: "content" },
+      { label: "Reports & Publications", href: "/admin/reports", module: "content" },
+      { label: "EOI & Tenders", href: "/admin/tenders", module: "content" },
+      { label: "Photo Gallery", href: "/admin/gallery", module: "content" },
+      { label: "FAQs", href: "/admin/faqs", module: "content" },
       { label: "Site Content", href: "/admin/site-content", module: "content" },
       { label: "Messages", href: "/admin/content?tab=messages", module: "content", badgeKey: "messages" },
-      ...Object.entries(CONTENT_TYPES).map(([type, config]) => ({
-        label: config.label,
-        href: `/admin/content?tab=${type}`,
-        module: "content",
-      })),
+      ...Object.entries(CONTENT_TYPES)
+        // These three have their own screens now, so they are not repeated here.
+        .filter(([type]) => !["team", "faq", "thematic"].includes(type))
+        .map(([type, config]) => ({
+          label: config.label,
+          href: `/admin/content?tab=${type}`,
+          module: "content",
+        })),
       { label: "Trash", href: "/admin/content?tab=trash", module: "content" },
     ],
   },
@@ -85,6 +96,7 @@ const MENU: MenuSpec[] = [
     children: [
       { label: "Library", href: "/admin/media", module: "media" },
       { label: "Add New", href: "/admin/media?upload=1", module: "media" },
+      { label: "Photo Gallery", href: "/admin/gallery", module: "content" },
     ],
   },
   {
@@ -107,6 +119,7 @@ const MENU: MenuSpec[] = [
       { label: "Site Content", href: "/admin/site-content", module: "content" },
       { label: "Theme & Layout", href: "/admin/appearance", module: "appearance" },
       { label: "Website Identity", href: "/admin/website", module: "website" },
+      { label: "Pages", href: "/admin/pages", module: "content" },
     ],
   },
   {

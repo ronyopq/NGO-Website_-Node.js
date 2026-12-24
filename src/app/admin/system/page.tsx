@@ -3,7 +3,8 @@ import { getSystemHealth } from "@/lib/admin/system";
 import { getSettings } from "@/lib/admin/settings";
 import { runMaintenanceAction, toggleMaintenanceAction } from "@/app/admin/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
-import { Alert, Badge, Card, PageHeader, Stat, Table, Td, dt } from "@/components/admin/kit";
+import { Alert, Badge, Card, CardGrid, PageHeader, Stat, Table, Td, dt } from "@/components/admin/kit";
+import { APP_VERSION, APP_VERSION_DATE, CHANGELOG, versionLabel } from "@/lib/version";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Site Health" };
@@ -25,14 +26,15 @@ export default async function SystemPage() {
     <>
       <PageHeader title="System Health" description="Runtime, database, storage and scheduled task diagnostics for the whole platform." crumbs={["System Administration", "System Health"]} />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="wp-stat-grid">
+        <Stat label="Application version" value={`v${APP_VERSION}`} hint={`Released ${APP_VERSION_DATE}`} tone="good" />
         <Stat label="Database size" value={health.database.size} hint={health.database.version} />
         <Stat label="Project on disk" value={health.disk.project} hint={`Uploads ${health.disk.uploads}`} />
         <Stat label="Backup storage" value={health.disk.backups} hint="Outside the public web root" />
         <Stat label="Uptime" value={`${health.runtime.uptimeHours} h`} hint={`Node ${health.runtime.node}`} />
       </div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+      <CardGrid>
         <Card title="Health checks" description="Live checks performed on page load.">
           <ul className="space-y-2.5 text-sm">
             {health.healthChecks.map((check) => (
@@ -63,9 +65,9 @@ export default async function SystemPage() {
             ))}
           </Table>
         </Card>
-      </div>
+      </CardGrid>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+      <CardGrid>
         <Card title="Largest database tables">
           <Table head={["Table", "Size", "Rows"]} empty={health.database.tables.length === 0}>
             {health.database.tables.map((row) => <tr key={row.table}><Td>{row.table}</Td><Td>{row.size}</Td><Td>{row.rows}</Td></tr>)}
@@ -84,9 +86,33 @@ export default async function SystemPage() {
             ))}
           </div>
         </Card>
+      </CardGrid>
+
+      <div style={{ marginTop: 20 }}>
+        <Card title="Version & release notes" description={`Currently running ${versionLabel()}.`}>
+          <Table head={["Version", "Released", "What changed"]}>
+            {CHANGELOG.map((release) => (
+              <tr key={release.version}>
+                <Td>
+                  <strong>v{release.version}</strong>
+                  {release.version === APP_VERSION ? <> <Badge tone="good">current</Badge></> : null}
+                </Td>
+                <Td>{release.date}</Td>
+                <Td>
+                  <strong>{release.title}</strong>
+                  <ul className="wp-release-notes">
+                    {release.notes.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
+                </Td>
+              </tr>
+            ))}
+          </Table>
+        </Card>
       </div>
 
-      <div className="mt-5">
+      <div style={{ marginTop: 20 }}>
         <Card title="Emergency controls" description="Maintenance mode is also available from the Security Center.">
           <div className="flex flex-wrap items-center gap-4">
             <p className="text-sm text-brand-700 dark:text-slate-300">
@@ -101,7 +127,7 @@ export default async function SystemPage() {
         </Card>
       </div>
 
-      <div className="mt-5">
+      <div style={{ marginTop: 20 }}>
         <Alert tone="info" title="Scheduled tasks">
           Scheduled publishing and automated backups run whenever an administrator opens the dashboard, the approvals screen or the backup
           centre (equivalent to WP-Cron in WordPress). Use “Run scheduled tasks now” on the dashboard to trigger them on demand.

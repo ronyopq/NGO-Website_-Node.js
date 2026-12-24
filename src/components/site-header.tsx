@@ -39,17 +39,26 @@ export type HeaderProps = {
   };
 };
 
-function MenuLink({ item, className, children }: { item: HeaderMenuItem; className?: string; children: React.ReactNode }) {
+function MenuLink({
+  item,
+  className,
+  children,
+  ...rest
+}: {
+  item: HeaderMenuItem;
+  className?: string;
+  children: React.ReactNode;
+} & Record<string, unknown>) {
   const external = item.target === "_blank" || /^https?:\/\//i.test(item.href);
   if (external) {
     return (
-      <a href={item.href} target={item.target || "_blank"} rel="noreferrer" className={className}>
+      <a href={item.href} target={item.target || "_blank"} rel="noreferrer" className={className} {...rest}>
         {children}
       </a>
     );
   }
   return (
-    <Link href={item.href} className={className}>
+    <Link href={item.href} className={className} {...rest}>
       {children}
     </Link>
   );
@@ -63,6 +72,7 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
   const [mobileChild, setMobileChild] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
+  const [scrolled, setScrolled] = useState(false);
   const closeTimer = useRef<number | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -87,6 +97,28 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);
 
+  // The bar gains a soft shadow and tightens up once the page has moved — part
+  // of the smooth scrolling feel of the reference site.
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 24);
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("saf:scroll", onScroll);
+    update();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("saf:scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -108,12 +140,23 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
     closeTimer.current = window.setTimeout(() => setOpenGroup(null), 140);
   };
 
+  const isCurrent = (href: string) => {
+    if (!href || /^https?:\/\//i.test(href)) return false;
+    const clean = href.split("?")[0].replace(/\/+$/, "") || "/";
+    if (clean === "/") return pathname === "/";
+    return pathname === clean || pathname.startsWith(`${clean}/`);
+  };
+
   const active = openGroup !== null ? menu[openGroup] : null;
   const drawerItems = mobileMenu.length > 0 ? mobileMenu : menu;
 
   return (
     <header className={flags.sticky ? "fixed left-0 right-0 top-0 z-[20000000]" : "relative z-[20000000]"}>
-      <div className="site-container absolute !max-w-full bg-white !px-5 shadow-sm shadow-slate-100 transition-all duration-300 xl:!px-[32px]">
+      <div
+        className={`site-container absolute !max-w-full bg-white !px-5 transition-all duration-500 xl:!px-[32px] ${
+          scrolled ? "shadow-[0_6px_24px_-12px_rgb(28_25_23/0.28)]" : "shadow-sm shadow-slate-100"
+        }`}
+      >
         {/* Top bar */}
         {flags.showTopBar && (flags.showSearch || flags.showSocial) ? (
           <div className="site-topbar hidden w-full flex-col hxl:flex">
@@ -174,13 +217,16 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
                     <li key={`${group.id}-${group.label}`} onMouseEnter={() => open(i)}>
                       <MenuLink
                         item={group}
-                        className={`flex w-max items-center justify-center gap-1 rounded-none border-b-2 px-[10px] py-[31px] text-center text-sm font-normal capitalize leading-[26px] text-[#0B1411] transition-all duration-300 hover:text-[#0B1411]/70 3xl:px-[15px] 3xl:text-base ${
-                          openGroup === i ? "border-red-600" : "border-transparent"
-                        } ${group.highlight ? "font-semibold text-red-600" : ""}`}
+                        className={`nav-link group/nav relative flex w-max items-center justify-center gap-1 rounded-none px-[10px] text-center text-sm capitalize leading-[26px] transition-all duration-300 3xl:px-[15px] 3xl:text-base ${
+                          scrolled ? "py-[24px]" : "py-[31px]"
+                        } ${openGroup === i || isCurrent(group.href) ? "text-red-600" : "text-[#0B1411] hover:text-[#0B1411]/70"} ${
+                          group.highlight ? "font-semibold text-red-600" : ""
+                        }`}
+                        data-active={openGroup === i || isCurrent(group.href) ? "true" : undefined}
                       >
                         {group.label}
                         {group.children.length > 0 ? (
-                          <ChevronDown className={`h-3 w-3 transition duration-200 ${openGroup === i ? "rotate-180" : ""}`} />
+                          <ChevronDown className={`h-3 w-3 transition-transform duration-300 ${openGroup === i ? "rotate-180" : ""}`} />
                         ) : null}
                       </MenuLink>
                     </li>
@@ -257,7 +303,7 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
           >
             <div className="site-container flex gap-[60px] py-10">
               {active.image ? (
-                <div className="w-[320px] shrink-0 overflow-hidden rounded-[8px] 3xl:w-[410px]">
+                <div className="mega-figure w-[320px] shrink-0 overflow-hidden rounded-[12px] 3xl:w-[410px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     key={active.image}
@@ -265,9 +311,12 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
                     src={opt(active.image, 828)}
                     className="animate-fade-in aspect-[41/26] h-full w-full object-cover"
                   />
+                  <div className="mega-figure-caption">
+                    <span>{active.label}</span>
+                  </div>
                 </div>
               ) : active.description ? (
-                <div className="w-[320px] shrink-0 overflow-hidden rounded-[8px] 3xl:w-[410px]">
+                <div className="w-[320px] shrink-0 overflow-hidden rounded-[12px] 3xl:w-[410px]">
                   <p className="text-sm leading-[22px] text-gray-400">{active.description}</p>
                 </div>
               ) : null}
@@ -280,15 +329,21 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
                   <ChevronRight />
                 </MenuLink>
                 <div className="grid grid-cols-2 gap-x-10 gap-y-4 xl:grid-cols-3">
-                  {active.children.map((child) =>
+                  {active.children.map((child, index) =>
                     child.children.length > 0 ? (
-                      <div key={`${child.id}-${child.label}`} className="flex flex-col gap-2">
+                      <div
+                        key={`${child.id}-${child.label}`}
+                        className="mega-item flex flex-col gap-2"
+                        style={{ animationDelay: `${60 + index * 45}ms` }}
+                      >
                         <p className="text-base font-semibold capitalize leading-[26px] text-gray-800">{child.label}</p>
                         {child.children.map((nested) => (
                           <MenuLink
                             key={`${nested.id}-${nested.label}`}
                             item={nested}
-                            className="text-sm font-normal capitalize leading-[22px] text-gray-400 transition-all duration-300 hover:text-red-600 hover:underline"
+                            className={`mega-link text-sm font-normal capitalize leading-[22px] transition-all duration-300 hover:text-red-600 ${
+                              isCurrent(nested.href) ? "text-red-600" : "text-gray-400"
+                            }`}
                           >
                             {nested.label}
                           </MenuLink>
@@ -298,9 +353,13 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
                       <MenuLink
                         key={`${child.id}-${child.label}`}
                         item={child}
-                        className="text-base font-normal capitalize leading-[26px] text-gray-800 transition-all duration-300 hover:text-red-600 hover:underline"
+                        className={`mega-item mega-link text-base font-normal capitalize leading-[26px] transition-all duration-300 hover:text-red-600 ${
+                          isCurrent(child.href) ? "text-red-600" : "text-gray-800"
+                        }`}
                       >
-                        {child.label}
+                        <span style={{ animationDelay: `${60 + index * 45}ms` }} className="mega-item-inner">
+                          {child.label}
+                        </span>
                       </MenuLink>
                     ),
                   )}
@@ -312,10 +371,14 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
 
         {/* Mobile drawer */}
         {mobileOpen ? (
-          <div className="fixed inset-0 top-[72px] z-10 overflow-y-auto bg-white px-5 pb-10 pt-5 hxl:hidden">
+          <div className="mobile-drawer fixed inset-0 top-[72px] z-10 overflow-y-auto bg-white px-5 pb-10 pt-5 hxl:hidden" data-lenis-prevent>
             <nav aria-label="Mobile" className="flex flex-col gap-1 text-base text-gray-800">
               {drawerItems.map((group, index) => (
-                <div key={`${group.id}-${group.label}`} className="border-b border-gray-50">
+                <div
+                  key={`${group.id}-${group.label}`}
+                  className="drawer-item border-b border-gray-50"
+                  style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
+                >
                   {group.children.length > 0 ? (
                     <>
                       <button
@@ -362,7 +425,7 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
                       ) : null}
                     </>
                   ) : (
-                    <MenuLink item={group} className="block py-3 font-medium capitalize">
+                    <MenuLink item={group} className={`block py-3 font-medium capitalize ${isCurrent(group.href) ? "text-red-600" : ""}`}>
                       {group.label}
                     </MenuLink>
                   )}

@@ -17,6 +17,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const config = await getSettings();
   const email = config.email as unknown as Record<string, string | boolean>;
   const performance = config.performance as unknown as Record<string, string | number | boolean>;
+  const uploads = config.uploads as unknown as Record<string, string | number | boolean>;
 
   const boolField = (name: string, label: string, value: boolean) => (
     <label key={name} className="flex items-center gap-2 text-sm"><input type="checkbox" name={`${name}_bool`} defaultChecked={value} /> {label}</label>
@@ -95,6 +96,29 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </Card>
       ) : null}
 
+      {tab === "performance" ? (
+        <Card
+          title="Image uploads"
+          description="Every picture is resized and compressed in the browser before it is uploaded, so a photo straight off a phone camera arrives a fraction of its original size."
+        >
+          <ActionForm action={saveSettingsAction} submitLabel="Save upload settings">
+            <input type="hidden" name="group" value="uploads" />
+            {boolField("optimiseImages", "Optimise pictures on upload", uploads.optimiseImages !== false)}
+            <div className="form-table-grid">
+              <Field label="Longest edge (pixels)" hint="Bigger pictures are scaled down to this width or height. 2000 px is sharp on any screen.">
+                <input name="maxImageEdge_num" type="number" min={600} max={4000} step={100} defaultValue={Number(uploads.maxImageEdge ?? 2000)} className={inputClass} />
+              </Field>
+              <Field label="Quality (%)" hint="80–85 is the sweet spot: visibly identical, far smaller.">
+                <input name="imageQuality_num" type="number" min={40} max={100} step={5} defaultValue={Number(uploads.imageQuality ?? 82)} className={inputClass} />
+              </Field>
+              <Field label="Leave pictures under (KB) alone" hint="Small images and icons are uploaded untouched.">
+                <input name="skipBelowKb_num" type="number" min={0} max={2048} step={10} defaultValue={Number(uploads.skipBelowKb ?? 180)} className={inputClass} />
+              </Field>
+            </div>
+          </ActionForm>
+        </Card>
+      ) : null}
+
       {tab === "backup" ? (
         <Card title="Backup configuration" description="Full scheduling controls live in the Backup & Recovery module.">
           <ul className="space-y-2 text-sm text-brand-700 dark:text-slate-300">
@@ -134,7 +158,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <div className="mt-5">
           <Card title="Reset" description="Resetting a group restores the shipped defaults. The action is recorded in the audit log.">
             <div className="flex flex-wrap gap-2">
-              {["identity", "appearance", "header", "footer", "homepage", "email", "security", "backup", "performance", "privacy"].map((group) => (
+              {["identity", "appearance", "header", "footer", "homepage", "email", "security", "backup", "performance", "uploads", "privacy"].map((group) => (
                 <form key={group} action={resetSettingsAction}>
                   <input type="hidden" name="group" value={group} />
                   <ConfirmButton message={`Reset ${group} settings to defaults?`}>Reset {group}</ConfirmButton>

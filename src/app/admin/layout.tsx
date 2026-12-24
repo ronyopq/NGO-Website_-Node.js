@@ -11,6 +11,7 @@ import { getSetting } from "@/lib/admin/settings";
 import { AdminShell, type ShellNotice } from "@/components/admin/shell";
 import "./wp-admin.css";
 import "./wp-mobile.css";
+import "./wp-refine.css";
 
 export const dynamic = "force-dynamic";
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { logoutAction } from "@/app/admin/actions";
+import { APP_VERSION, versionLabel } from "@/lib/version";
 import { WpIcon } from "@/components/admin/wp/icons";
 import type { AdminMenuItem } from "@/lib/admin/menu";
 
@@ -416,7 +417,10 @@ export function AdminShell({
             .
           </p>
           <p id="footer-upgrade" className="alignright">
-            Version 1.0 · signed in as {user.username}
+            <Link href="/admin/system" className="wp-version-link" title={`Released ${versionLabel()}`}>
+              Version {APP_VERSION}
+            </Link>{" "}
+            · signed in as {user.username}
           </p>
           <div className="wp-clear" />
         </footer>

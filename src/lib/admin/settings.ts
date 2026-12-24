@@ -99,6 +99,13 @@ export const DEFAULT_SETTINGS = {
     lazyLoadImages: true,
     paginateSize: 20,
   },
+  /** What happens to a picture between the phone and the media library. */
+  uploads: {
+    optimiseImages: true,
+    maxImageEdge: 2000,
+    imageQuality: 82,
+    skipBelowKb: 180,
+  },
   privacy: {
     privacyPolicyUrl: "/about-us",
     cookieConsent: false,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { describeSaving, loadOptimiseOptions, prepareUploads } from "@/lib/image-optimise";
 
 export type PickerImage = {
   id: number;
@@ -35,6 +36,8 @@ export function MediaPicker({
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [stage, setStage] = useState("");
+  const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [urlValue, setUrlValue] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -80,17 +83,28 @@ export function MediaPicker({
   async function upload(files: FileList) {
     setUploading(true);
     setError(null);
-    const body = new FormData();
-    Array.from(files).forEach((file) => body.append("files", file));
+    setSaved(null);
     try {
+      // Resize and compress in the browser first — faster to send and lighter
+      // for everyone who visits the site afterwards.
+      setStage("Optimising…");
+      const prepared = await prepareUploads(files, await loadOptimiseOptions());
+      const body = new FormData();
+      prepared.files.forEach((file) => body.append("files", file));
+      setStage("Uploading…");
+
       const response = await fetch("/api/admin/media", { method: "POST", body });
       const data = await response.json();
       if (!response.ok) setError(data.error ?? "The upload failed.");
-      else await load(search);
+      else {
+        if (prepared.savedBytes > 0) setSaved(`Optimised: ${describeSaving(prepared)}`);
+        await load(search);
+      }
     } catch {
       setError("The upload failed.");
     } finally {
       setUploading(false);
+      setStage("");
       if (fileRef.current) fileRef.current.value = "";
     }
   }
@@ -109,7 +123,7 @@ export function MediaPicker({
           <div className="media-toolbar">
             <div className="media-toolbar-left">
               <button type="button" className="button button-primary" onClick={() => fileRef.current?.click()} disabled={uploading}>
-                {uploading ? "Uploading…" : "Upload images"}
+                {uploading ? stage || "Uploading…" : "Upload images"}
               </button>
               <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => e.target.files && upload(e.target.files)} />
             </div>
@@ -139,6 +153,11 @@ export function MediaPicker({
           {error ? (
             <div className="notice inline notice-error">
               <p>{error}</p>
+            </div>
+          ) : null}
+          {saved ? (
+            <div className="notice inline notice-success">
+              <p>{saved}</p>
             </div>
           ) : null}
 

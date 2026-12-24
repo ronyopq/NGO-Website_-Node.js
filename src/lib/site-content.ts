@@ -53,6 +53,8 @@ export type SiteContent = {
     newsletterTitle: string;
     copyrightText: string;
     creditText: string;
+    /** Show the application version number next to the copyright line. */
+    showVersion: boolean;
   };
   home: {
     hero: WithEnabled<{ title: string; subtitle: string; videoUrl: string; imageUrl: string; donateLabel: string; donateHref: string }>;
@@ -68,7 +70,7 @@ export type SiteContent = {
     blogs: WithEnabled<{ title: string; buttonLabel: string; buttonHref: string; emptyText: string }>;
     cta: WithEnabled<{ title: string; label: string; href: string; image: string }>;
   };
-  pages: Record<string, { title?: string; image?: string; intro?: string; ctaEnabled?: boolean }>;
+  pages: Record<string, { title?: string; image?: string; intro?: string; html?: string; ctaEnabled?: boolean }>;
   seo: {
     titleTemplate: string;
     defaultTitle: string;
@@ -123,6 +125,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     newsletterTitle: "Subscribe to our newsletter",
     copyrightText: `© ${new Date().getFullYear()} Sustainable Agriculture Foundation. All rights reserved.`,
     creditText: "",
+    showVersion: true,
   },
   home: {
     hero: {
@@ -257,7 +260,9 @@ export const getSiteContent = cache(async (): Promise<SiteContent> => {
 });
 
 /** Banner overrides for one route, keyed by path (`/faq`, `/about-us/who-we-are`). */
-export async function getPageContent(path: string): Promise<{ title?: string; image?: string; intro?: string; ctaEnabled?: boolean }> {
+export async function getPageContent(
+  path: string,
+): Promise<{ title?: string; image?: string; intro?: string; html?: string; ctaEnabled?: boolean }> {
   const content = await getSiteContent();
   const key = path === "/" ? "/" : path.replace(/\/+$/, "");
   return content.pages?.[key] ?? {};
