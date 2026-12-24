@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown, ChevronRight, SocialIcon } from "@/components/ui";
+import { ChevronRight, SocialIcon } from "@/components/ui";
 import type { HeaderMenuItem } from "@/components/site-header";
 import { APP_VERSION } from "@/lib/version";
 
@@ -22,12 +22,14 @@ export type FooterProps = {
     showVersion: boolean;
     showNewsletter: boolean;
     newsletterTitle: string;
+    /** The compact layout: one slim row of links instead of tall columns. */
+    compact: boolean;
   };
 };
 
-function Socials({ social }: { social: { label: string; href: string }[] }) {
+function Socials({ social, small }: { social: { label: string; href: string }[]; small?: boolean }) {
   return (
-    <div className="flex items-center justify-normal gap-1">
+    <div className="flex items-center gap-1">
       {social.map((s) => (
         <a
           key={s.label}
@@ -35,9 +37,11 @@ function Socials({ social }: { social: { label: string; href: string }[] }) {
           target="_blank"
           rel="noreferrer"
           aria-label={s.label}
-          className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-transparent transition-all duration-300 hover:bg-[#FFFFFF1A]"
+          className={`flex shrink-0 items-center justify-center rounded-full bg-transparent transition-all duration-300 hover:bg-[#FFFFFF1A] ${
+            small ? "h-8 w-8" : "h-[38px] w-[38px]"
+          }`}
         >
-          <SocialIcon name={s.label} className="h-5 w-5" />
+          <SocialIcon name={s.label} className={small ? "h-4 w-4" : "h-5 w-5"} />
         </a>
       ))}
     </div>
@@ -60,11 +64,93 @@ function FootLink({ item, className }: { item: HeaderMenuItem; className?: strin
   );
 }
 
+/** Every link of the footer menu, flattened — used by the compact layout. */
+function flattenLinks(columns: HeaderMenuItem[]): { label: string; href: string; target: string }[] {
+  const out: { label: string; href: string; target: string }[] = [];
+  for (const group of columns) {
+    out.push({ label: group.label, href: group.href, target: group.target });
+    for (const child of group.children) {
+      out.push({ label: child.label, href: child.href, target: child.target });
+      for (const nested of child.children) out.push({ label: nested.label, href: nested.href, target: nested.target });
+    }
+  }
+  const seen = new Set<string>();
+  return out.filter((item) => {
+    const key = `${item.label}|${item.href}`;
+    if (seen.has(key) || !item.label) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function SiteFooter({ siteName, logoFooter, social, columns, content }: FooterProps) {
   const copyright = content.copyrightText || `© ${new Date().getFullYear()} ${siteName}. All rights reserved.`;
   const showSocial = content.showSocial && social.length > 0;
   const showColumns = content.showMenus && columns.length > 0;
 
+  /* ---------------------------------------------------------------- *
+   * Compact footer — logo, one line of links, one line of small print
+   * ---------------------------------------------------------------- */
+  if (content.compact) {
+    const links = showColumns ? flattenLinks(columns).slice(0, 14) : [];
+    return (
+      <footer className="bg-surface-dark py-6 md:py-7">
+        <div className="site-container !max-w-full !px-5 xl:!px-[32px]">
+          {/* top row — logo · short blurb · donate */}
+          <div className="flex flex-col gap-4 border-b border-white/10 pb-5 md:flex-row md:items-center md:justify-between md:gap-8">
+            <Link href="/" aria-label={siteName} className="shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt={siteName} loading="lazy" width={200} height={44} src={logoFooter} className="h-auto w-[150px] object-contain md:w-[180px]" />
+            </Link>
+            {content.showAbout && content.aboutText ? (
+              <p className="hidden max-w-[420px] text-[13px] leading-[20px] text-white/65 lg:block">{content.aboutText}</p>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-4">
+              {showSocial ? <Socials social={social} small /> : null}
+              {content.showDonate ? (
+                <Link
+                  href={content.donateHref}
+                  className="site-btn inline-flex items-center gap-1.5 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-red-900"
+                >
+                  <span>{content.donateLabel}</span>
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              ) : null}
+            </div>
+          </div>
+
+          {/* middle row — one flowing line of links */}
+          {links.length > 0 ? (
+            <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4 text-[13px] leading-[20px] text-white/75">
+              {links.map((item) => (
+                <FootLink key={`${item.label}-${item.href}`} item={item as HeaderMenuItem} className="capitalize transition-colors duration-200 hover:text-white hover:underline" />
+              ))}
+            </nav>
+          ) : null}
+
+          {/* bottom row — copyright */}
+          <div className="flex flex-col gap-1.5 border-t border-white/10 pt-4 text-xs leading-[18px] text-white/55 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              {copyright}
+              {content.creditText ? <span className="ml-2 text-white/45">{content.creditText}</span> : null}
+              {content.showVersion ? (
+                <span className="ml-2 text-white/40" title={`Website version ${APP_VERSION}`}>
+                  v{APP_VERSION}
+                </span>
+              ) : null}
+            </p>
+            <Link href="/admin" className="text-white/45 transition-colors duration-300 hover:text-white">
+              Partner portal
+            </Link>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Full footer — the original, taller layout
+   * ---------------------------------------------------------------- */
   return (
     <footer className="bg-surface-dark pb-6 pt-10 md:pb-0">
       <div className="site-container !max-w-full !px-5 xl:!px-[32px]">
@@ -110,7 +196,6 @@ export function SiteFooter({ siteName, logoFooter, social, columns, content }: F
                     <details key={`${group.id}-${group.label}`} className="group border-b border-white/10">
                       <summary className="flex list-none items-center justify-between py-[15px] text-left text-lg font-medium leading-[28px] text-white">
                         {group.label}
-                        <ChevronDown className="h-4 w-4 transition duration-200 group-open:rotate-180" />
                       </summary>
                       <div className="flex flex-col gap-3 pb-4 text-sm leading-[22px] text-white/80">
                         {group.children.map((child) =>
@@ -150,7 +235,6 @@ export function SiteFooter({ siteName, logoFooter, social, columns, content }: F
                               <details key={`${child.id}-${child.label}`} className="group">
                                 <summary className="flex list-none items-center justify-between text-left text-sm font-normal capitalize leading-[22px]">
                                   <span>{child.label}</span>
-                                  <ChevronDown className="h-4 w-4 transition duration-200 group-open:rotate-180" />
                                 </summary>
                                 <div className="mt-3 flex flex-col gap-3 border-l border-white/10 pl-3">
                                   {child.children.map((nested) => (

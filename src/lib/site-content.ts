@@ -40,6 +40,7 @@ export type SiteContent = {
     contactLabel: string;
     contactHref: string;
     showContactButton: boolean;
+    hideTopBarOnScroll: boolean;
   };
   footer: {
     enabled: boolean;
@@ -55,6 +56,8 @@ export type SiteContent = {
     creditText: string;
     /** Show the application version number next to the copyright line. */
     showVersion: boolean;
+    /** Slim one-band footer instead of the tall column layout. */
+    compact: boolean;
   };
   home: {
     hero: WithEnabled<{ title: string; subtitle: string; videoUrl: string; imageUrl: string; donateLabel: string; donateHref: string }>;
@@ -111,6 +114,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     contactLabel: "Contact Us",
     contactHref: "/contact-us",
     showContactButton: true,
+    hideTopBarOnScroll: true,
   },
   footer: {
     enabled: true,
@@ -126,6 +130,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     copyrightText: `© ${new Date().getFullYear()} Sustainable Agriculture Foundation. All rights reserved.`,
     creditText: "",
     showVersion: true,
+    compact: true,
   },
   home: {
     hero: {
@@ -138,7 +143,9 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       donateHref: "/donation",
     },
     presence: {
-      enabled: true,
+      // Removed from the homepage. The dedicated /global-presence page is
+      // still in the main menu and is unaffected.
+      enabled: false,
       title: "Our Global Presence",
       mapImage: "/images/world-map.svg",
       currentLabel: "Current Countries",

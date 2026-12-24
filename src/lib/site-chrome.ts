@@ -58,6 +58,9 @@ export const getChrome = cache(async (): Promise<{
       donateLabel: String(navigation.donateLabel ?? "Donate") || "Donate",
       donateHref: String(navigation.donateHref ?? "/donation") || "/donation",
       showDonateButton: flag("enableDonateButton", true),
+      // On a wide screen the top bar — and the social icons in it — fold away
+      // once the page is scrolled, keeping the sticky header slim.
+      hideTopBarOnScroll: content.header.hideTopBarOnScroll !== false,
     },
   };
 
@@ -80,6 +83,9 @@ export const getChrome = cache(async (): Promise<{
       showVersion: content.footer.showVersion !== false,
       showNewsletter: content.footer.showNewsletter,
       newsletterTitle: content.footer.newsletterTitle,
+      // The compact footer is the default: a single slim band instead of tall
+      // link columns. It can be switched back under Site content → Footer.
+      compact: content.footer.compact !== false,
     },
   };
 

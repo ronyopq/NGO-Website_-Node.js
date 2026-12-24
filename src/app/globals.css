@@ -544,3 +544,237 @@ html.aos-ready [data-aos="flip-up"] {
     transition: none;
   }
 }
+
+/* =====================================================================
+   Maintenance screen — shown while the website is switched off
+   ===================================================================== */
+
+.saf-maint {
+  --maint-accent: #971512;
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 32px 20px 76px;
+  background: #0f1a17;
+  color: #fff;
+  isolation: isolate;
+}
+.saf-maint-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.saf-maint-photo { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; opacity: 0.28; }
+.saf-maint-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(57, 178, 149, 0.22) 0%, transparent 60%),
+    linear-gradient(180deg, #0d1916 0%, #0a1310 60%, #070d0b 100%);
+}
+.saf-maint-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
+  animation: saf-maint-float 18s ease-in-out infinite;
+}
+.saf-maint-orb-a { width: 420px; height: 420px; top: -120px; left: -100px; background: var(--maint-accent); opacity: 0.32; }
+.saf-maint-orb-b { width: 520px; height: 520px; bottom: -180px; right: -140px; background: #39b295; opacity: 0.26; animation-delay: -6s; }
+.saf-maint-orb-c { width: 300px; height: 300px; top: 45%; left: 55%; background: #236c5a; opacity: 0.22; animation-delay: -11s; }
+@keyframes saf-maint-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(30px, -24px, 0) scale(1.06); }
+  66% { transform: translate3d(-24px, 18px, 0) scale(0.96); }
+}
+.saf-maint-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(70% 60% at 50% 40%, #000 0%, transparent 78%);
+}
+
+.saf-maint-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 660px;
+  text-align: center;
+  animation: saf-maint-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes saf-maint-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.saf-maint-logo { display: inline-block; margin-bottom: 22px; }
+.saf-maint-logo img { height: auto; width: 190px; object-fit: contain; filter: brightness(0) invert(1); opacity: 0.95; }
+.saf-maint-brand { margin-bottom: 22px; font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.9); }
+
+.saf-maint-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 6px 14px 6px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(8px);
+}
+.saf-maint-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--maint-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--maint-accent) 26%, transparent);
+  animation: saf-maint-pulse 2s ease-in-out infinite;
+}
+@keyframes saf-maint-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--maint-accent) 30%, transparent); }
+  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--maint-accent) 6%, transparent); }
+}
+
+.saf-maint-title {
+  margin: 0 0 14px;
+  font-size: clamp(32px, 6vw, 54px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.saf-maint-message {
+  margin: 0 auto;
+  max-width: 520px;
+  font-size: clamp(15px, 2.2vw, 18px);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.saf-maint-progress {
+  position: relative;
+  overflow: hidden;
+  margin: 30px auto 0;
+  height: 4px;
+  width: min(280px, 70%);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.saf-maint-progress span {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 40%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--maint-accent), #39b295);
+  animation: saf-maint-slide 2.4s ease-in-out infinite;
+}
+@keyframes saf-maint-slide {
+  0% { left: -45%; } 100% { left: 105%; }
+}
+
+.saf-maint-countdown { margin: 30px auto 0; }
+.saf-maint-countdown-label,
+.saf-maint-countdown-plain,
+.saf-maint-countdown-done { font-size: 13px; color: rgba(255, 255, 255, 0.6); }
+.saf-maint-countdown-plain, .saf-maint-countdown-done { margin-top: 26px; }
+.saf-maint-countdown-done a { color: #fff; font-weight: 600; text-decoration: underline; }
+.saf-maint-countdown-grid { display: flex; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.saf-maint-countdown-cell {
+  min-width: 74px;
+  padding: 12px 10px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(8px);
+}
+.saf-maint-countdown-cell strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.saf-maint-countdown-cell span { display: block; margin-top: 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+
+.saf-maint-contact { margin-top: 26px; font-size: 15px; color: rgba(255, 255, 255, 0.72); }
+.saf-maint-contact a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.saf-maint-social { display: flex; justify-content: center; gap: 8px; margin-top: 22px; }
+.saf-maint-social a {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 40px; width: 40px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+.saf-maint-social a:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-2px); }
+
+.saf-maint-footnote { margin-top: 24px; font-size: 12.5px; color: rgba(255, 255, 255, 0.45); }
+
+.saf-maint-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+.saf-maint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--maint-accent);
+  transition: transform 0.3s ease, filter 0.3s ease, background-color 0.3s ease;
+}
+.saf-maint-btn:hover { transform: translateY(-2px); filter: brightness(1.12); }
+.saf-maint-btn-ghost { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); }
+.saf-maint-btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+
+.saf-maint-footer {
+  position: absolute;
+  bottom: 22px;
+  left: 0; right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+@media (max-width: 600px) {
+  .saf-maint { padding-bottom: 64px; }
+  .saf-maint-countdown-cell { min-width: 64px; }
+  .saf-maint-countdown-cell strong { font-size: 22px; }
+  .saf-maint-actions { flex-direction: column; }
+  .saf-maint-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saf-maint-orb, .saf-maint-progress span, .saf-maint-dot, .saf-maint-card { animation: none !important; }
+}
+
+/* =====================================================================
+   Sticky header — the top bar folds away once the page is scrolled
+   ===================================================================== */
+
+.site-topbar {
+  overflow: hidden;
+  max-height: 60px;
+  opacity: 1;
+  transition:
+    max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    margin 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Only ever applies on the wide layout — small screens never show this bar. */
+@media (min-width: 81.25rem) {
+  .site-topbar-hidden {
+    max-height: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-topbar { transition: none; }
+}

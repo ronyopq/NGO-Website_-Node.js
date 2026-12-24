@@ -1,21 +1,60 @@
-import Link from "next/link";
-import { cookies } from "next/headers";
-import { getSessionCookie } from "@/lib/admin/auth";
+import { headers } from "next/headers";
+import { currentUser } from "@/lib/admin/auth";
+import { getSiteContent } from "@/lib/site-content";
+import { getMaintenance, maintenanceAllowsPath } from "@/lib/maintenance";
+import { MaintenanceScreen } from "@/components/maintenance/maintenance-screen";
 
-/** Blocking screen shown when maintenance mode is enabled. */
-export async function MaintenanceGate({ enabled, message, children }: { enabled: boolean; message: string; children: React.ReactNode }) {
-  if (!enabled) return <>{children}</>;
-  const store = await cookies();
-  if (store.get(getSessionCookie())?.value) return <>{children}</>;
+/**
+ * Blocks the public website while maintenance mode is switched on.
+ *
+ * Three details make it behave the way an administrator expects:
+ *
+ *   1. the session is actually validated (the old gate only checked that *a*
+ *      cookie with the right name existed, which anybody could forge);
+ *   2. the request path is read from the headers, so individual addresses can
+ *      be kept open through the "allowed paths" setting;
+ *   3. nothing here is cached — the layout above renders per request, so the
+ *      switch takes effect on the very next page load.
+ */
+export async function MaintenanceGate({ children }: { children: React.ReactNode }) {
+  const config = await getMaintenance();
+  if (!config.enabled) return <>{children}</>;
+
+  // Signed-in administrators keep seeing the real website, so they can check
+  // their work while visitors see the maintenance screen.
+  if (config.bypassSignedIn) {
+    const user = await currentUser();
+    if (user) return <>{children}</>;
+  }
+
+  const headerList = await headers();
+  const path = headerList.get("x-invoke-path") || headerList.get("x-pathname") || headerList.get("next-url") || "";
+  const clean = path.split("?")[0];
+  if (clean && maintenanceAllowsPath(clean, config.allowPaths)) return <>{children}</>;
+
+  const content = await getSiteContent();
+  const social = (content.social ?? []).filter((item) => item.enabled && item.href).map((item) => ({ label: item.label, href: item.href }));
+
   return (
-    <div className="grid min-h-screen place-items-center bg-green-900 px-4 py-16 text-center text-white">
-      <div className="max-w-xl">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">Scheduled maintenance</p>
-        <h1 className="mt-4 text-3xl font-semibold leading-tight md:text-4xl">The website is temporarily unavailable</h1>
-        <p className="mt-4 text-white/80">{message}</p>
-        <p className="mt-8 text-xs text-white/50">Administrators can sign in to the control centre to disable maintenance mode.</p>
-        <Link href="/admin/login" className="mt-4 inline-flex rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white">Admin sign in</Link>
-      </div>
-    </div>
+    <MaintenanceScreen
+      siteName={content.identity.siteName}
+      logo={content.identity.logoFooter || content.identity.logo}
+      title={config.title}
+      message={config.message}
+      eyebrow={config.eyebrow}
+      autoDisableAt={config.autoDisableAt}
+      hasDeadline={config.hasDeadline}
+      showCountdown={config.showCountdown}
+      showContact={config.showContact}
+      contactLabel={config.contactLabel}
+      contactEmail={config.contactEmail || content.identity.email}
+      showSocial={config.showSocial}
+      social={social}
+      showLogo={config.showLogo}
+      showProgress={config.showProgress}
+      backgroundImage={config.backgroundImage}
+      accent={config.accent}
+      footnote={config.footnote}
+    />
   );
 }

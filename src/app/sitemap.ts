@@ -3,7 +3,9 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { thematic } from "@/content/ref";
 import { snapshots } from "@/lib/snapshots";
-import { getSettings } from "@/lib/admin/settings";
+import { getAdvanced, getSettings } from "@/lib/admin/settings";
+
+export const dynamic = "force-dynamic";
 
 const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
@@ -12,8 +14,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   try {
-    const config = await getSettings();
+    const [config, advanced] = await Promise.all([getSettings(), getAdvanced()]);
     if ((config.seo as unknown as Record<string, unknown>).showSitemap === false) return [];
+    if (!advanced.sitemapEnabled) return [];
   } catch {
     /* keep generating the sitemap */
   }

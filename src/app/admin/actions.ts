@@ -39,7 +39,7 @@ import {
   type SessionUser,
 } from "@/lib/admin/auth";
 import { DEFAULT_ROLES, type PermissionMap } from "@/lib/admin/rbac";
-import { getSettings, saveSetting, type SettingsKey } from "@/lib/admin/settings";
+import { DEFAULT_SETTINGS, getSetting, getSettings, saveSetting, type SettingsKey } from "@/lib/admin/settings";
 import { ensureBootstrap, superAdminCount } from "@/lib/admin/bootstrap";
 import {
   createBackup,
@@ -1101,4 +1101,177 @@ export async function bulkStoriesAction(formData: FormData): Promise<void> {
   await audit({ user: guard, action: `post.bulk_${action}`, module: "content", recordId: ids.join(","), meta: { count: ids.length } });
   revalidatePath("/admin/content");
   revalidatePath("/blogs-and-articles");
+}
+
+/* ============================================================ settings */
+
+/**
+ * Saves one settings group from the settings screen.
+ *
+ * The old handler read whatever the form happened to contain. This one walks
+ * the group's declared fields instead, so an unticked checkbox is stored as
+ * `false` rather than silently left alone, numbers are numbers, and anything
+ * not on the list is ignored.
+ */
+export async function saveSettingsGroupAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const guard = await actionGuard("settings", "manage_settings");
+  if ("error" in guard) return fail(guard.error);
+
+  const groupKey = str(formData.get("group"), 60) as SettingsKey;
+  const { ALL_SETTING_GROUPS } = await import("@/lib/admin/settings-schema");
+  const schema = ALL_SETTING_GROUPS.find((g) => g.group === groupKey);
+  if (!schema) return fail("Unknown settings group.");
+
+  const current = ((await getSetting(groupKey)) ?? {}) as unknown as Record<string, unknown>;
+  const next: Record<string, unknown> = { ...current };
+
+  for (const field of schema.fields) {
+    const name = field.key;
+    if (field.type === "toggle") {
+      next[name] = formData.get(`${name}_bool`) === "on";
+      continue;
+    }
+    const raw = formData.get(name);
+    if (raw === null) continue;
+    const value = String(raw).trim();
+    if (field.type === "number") {
+      const parsed = Number(value);
+      if (value === "") continue;
+      if (Number.isNaN(parsed)) return fail(`${field.label} must be a number.`);
+      if (field.min !== undefined && parsed < field.min) return fail(`${field.label} must be at least ${field.min}.`);
+      if (field.max !== undefined && parsed > field.max) return fail(`${field.label} must be no more than ${field.max}.`);
+      next[name] = parsed;
+      continue;
+    }
+    next[name] = value.slice(0, 4000);
+  }
+
+  // Switching maintenance on or off must reach visitors immediately.
+  if (groupKey === "maintenance") {
+    const enabled = Boolean(next.enabled);
+    await saveSetting("system", { ...(await getSetting("system")), maintenanceMode: enabled }, guard.username);
+    await saveSetting("maintenance", next as never, guard.username);
+    await audit({
+      user: guard,
+      action: enabled ? "maintenance.enabled" : "maintenance.disabled",
+      module: "system",
+      meta: { title: next.title, autoDisableAt: next.autoDisableAt },
+    });
+    await notify({
+      roleSlug: "administrator",
+      type: "system",
+      title: enabled ? "Maintenance mode switched ON" : "Maintenance mode switched OFF",
+      body: `${guard.username} ${enabled ? "took the website offline for visitors" : "brought the website back online"}.`,
+      href: "/admin/settings?tab=maintenance",
+    });
+    revalidatePath("/admin/settings", "layout");
+    revalidatePath("/admin/security");
+    revalidatePath("/", "layout");
+    revalidatePath("/admin");
+    return ok(
+      {},
+      enabled
+        ? "Maintenance mode is ON. Visitors see the maintenance screen from the very next page load — you are still seeing the real website because you are signed in."
+        : "Maintenance mode is OFF. The website is open to visitors again.",
+      ["/", "/admin/settings"],
+    );
+  }
+
+  const before = (await getSetting(groupKey)) as unknown as Record<string, unknown>;
+  await saveSetting(groupKey, next as never, guard.username);
+  await audit({ user: guard, action: "settings.changed", module: "settings", recordId: groupKey, meta: { before, after: next } });
+  revalidatePath("/admin/settings", "layout");
+  revalidatePath("/", "layout");
+  return ok({}, `${schema.title} saved.`, ["/admin/settings"]);
+}
+
+/** Puts a single field, or a whole group, back to the value it shipped with. */
+export async function resetSettingsFieldAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const guard = await actionGuard("settings", "manage_settings");
+  if ("error" in guard) return fail(guard.error);
+
+  const groupKey = str(formData.get("group"), 60) as SettingsKey;
+  const fieldKey = str(formData.get("field"), 80);
+  if (!groupKey || !(groupKey in DEFAULT_SETTINGS)) return fail("Unknown settings group.");
+
+  if (!fieldKey) {
+    await saveSetting(groupKey, {} as never, guard.username);
+    if (groupKey === "maintenance") {
+      await saveSetting("system", { ...(await getSetting("system")), maintenanceMode: false }, guard.username);
+    }
+    await audit({ user: guard, action: "settings.reset", module: "settings", recordId: groupKey });
+    revalidatePath("/admin/settings", "layout");
+    revalidatePath("/", "layout");
+    return ok({}, "This group is back to the values it shipped with.", ["/admin/settings"]);
+  }
+
+  const current = ((await getSetting(groupKey)) ?? {}) as unknown as Record<string, unknown>;
+  const defaults = DEFAULT_SETTINGS[groupKey] as unknown as Record<string, unknown>;
+  const next = { ...current, [fieldKey]: defaults[fieldKey] };
+  await saveSetting(groupKey, next as never, guard.username);
+  await audit({ user: guard, action: "settings.field_reset", module: "settings", recordId: `${groupKey}.${fieldKey}` });
+  revalidatePath("/admin/settings", "layout");
+  revalidatePath("/", "layout");
+  return ok({}, "That setting is back to its original value.", ["/admin/settings"]);
+}
+
+/** One-click switch used by the banner at the top of the settings screen. */
+export async function quickMaintenanceAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const guard = await actionGuard("system", "configure");
+  if ("error" in guard) return fail(guard.error);
+  const enabled = str(formData.get("enabled"), 10) === "true";
+
+  const current = ((await getSetting("maintenance")) ?? {}) as unknown as Record<string, unknown>;
+  await saveSetting("maintenance", { ...current, enabled } as never, guard.username);
+  await saveSetting("system", { ...(await getSetting("system")), maintenanceMode: enabled }, guard.username);
+  await audit({ user: guard, action: enabled ? "maintenance.enabled" : "maintenance.disabled", module: "system" });
+  await notify({
+    roleSlug: "administrator",
+    type: "system",
+    title: enabled ? "Maintenance mode switched ON" : "Maintenance mode switched OFF",
+    body: `${guard.username} used the quick switch.`,
+    href: "/admin/settings?tab=maintenance",
+  });
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/settings", "layout");
+  revalidatePath("/admin/security");
+  revalidatePath("/admin");
+  return ok(
+    {},
+    enabled ? "Maintenance mode is now ON for visitors." : "Maintenance mode is now OFF — the website is live again.",
+    ["/", "/admin/settings"],
+  );
+}
+
+/** Imports a settings file produced by the Export button. */
+export async function importSettingsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const guard = await actionGuard("settings", "manage_settings");
+  if ("error" in guard) return fail(guard.error);
+
+  const raw = str(formData.get("payload"), 400000);
+  if (!raw) return fail("Choose a settings file first.");
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return fail("That file is not valid JSON.");
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return fail("That file does not look like an settings export.");
+
+  const skipMaintenance = formData.get("skipMaintenance") === "on";
+  let applied = 0;
+  for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+    if (!(key in DEFAULT_SETTINGS)) continue;
+    if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+    if (skipMaintenance && (key === "maintenance" || key === "system")) continue;
+    await saveSetting(key as SettingsKey, value as never, guard.username);
+    applied += 1;
+  }
+  if (applied === 0) return fail("No settings in that file matched anything on this website.");
+
+  await audit({ user: guard, action: "settings.imported", module: "settings", meta: { applied } });
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/settings", "layout");
+  return ok({}, `${applied} setting group${applied === 1 ? "" : "s"} imported.`, ["/", "/admin/settings"]);
 }
