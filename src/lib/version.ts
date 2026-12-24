@@ -8,13 +8,27 @@
  * Format: MAJOR.MINOR.PATCH — see CHANGELOG below for what each release meant.
  */
 
-export const APP_VERSION = "2.4.1";
+export const APP_VERSION = "2.4.2";
 export const APP_VERSION_DATE = "2026-12-24";
 
 export type Release = { version: string; date: string; title: string; notes: string[] };
 
 /** Newest first. Shown under Dashboard → At a Glance and Tools → Version. */
 export const CHANGELOG: Release[] = [
+  {
+    version: "2.4.2",
+    date: "2026-12-24",
+    title: "The original menu is back, and everything on the page now lines up",
+    notes: [
+      "The public menu has been put back exactly as it was in 2.3.0 — the earlier design was preferred. The mega menu, the sliding red underline, the mobile drawer and the search bar all behave as they did before",
+      "Alignment fixed across the whole website. The header used to sit hard against the edges of the screen while every section of the page below sat inside a centred 1440px column, so the logo and the menu never lined up with the content — on a wide screen the logo was almost 300px to the left of the page. Header, hero, every section and the footer now share exactly the same left and right edge at every screen size",
+      "The homepage headline now starts on the same line as the menu and the sections below it, instead of sitting at its own margin",
+      "The menu sits centred in the header bar, with the logo on the left and the buttons on the right, in columns of equal width — so it stays centred instead of being pushed up against the Contact button",
+      "Fixed the menu sliding sideways as you scrolled: the search button that appears in the main bar used to push everything along. Its place is now reserved, so nothing moves",
+      "Fixed a small-screen detail: the header content and the page content were 5px apart on a phone; they now match exactly",
+      "Fixed: switching the top bar off used to leave the desktop header with no search button at all. Search is now always reachable",
+    ],
+  },
   {
     version: "2.4.1",
     date: "2026-12-24",
@@ -36,10 +50,7 @@ export const CHANGELOG: Release[] = [
       "Toast notifications replace the old top-of-page messages: confirmations and errors slide in at the bottom right, stack, carry a link to what changed and dismiss themselves",
       "Keyboard shortcuts throughout the admin: ⌘K or / to search, G then D/C/W/S to jump, N for a new article, ? for a shortcut card, Esc to close anything",
       "The sidebar can be filtered by typing, so a long menu becomes a short one in a second",
-      "Public menu redesigned: a reading-progress bar in the header, floating glass mega panels with an accent line, animated arrows and a “View all” pill, a slightly shrinking logo on scroll, and active items that are clearly marked",
-      "Public menu is now properly accessible: real menu semantics with aria-expanded and aria-controls, Left and Right arrow keys to move between top-level items, and a labelled panel for each group",
-      "Mobile menu rebuilt as a full-height sheet with its own search box, collapsible groups, a clear “you are here” marker and a prominent Donate button",
-      "Header search redesigned with one-tap suggestions and a proper close button",
+      "(The menu redesign that briefly shipped in 2.4.0 was taken back out in 2.4.2 at the client's request — the original menu is back.)",
     ],
   },
   {

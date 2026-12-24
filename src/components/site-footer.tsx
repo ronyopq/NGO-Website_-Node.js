@@ -95,7 +95,7 @@ export function SiteFooter({ siteName, logoFooter, social, columns, content }: F
     const links = showColumns ? flattenLinks(columns).slice(0, 14) : [];
     return (
       <footer className="bg-surface-dark py-6 md:py-7">
-        <div className="site-container !max-w-full !px-5 xl:!px-[32px]">
+        <div className="site-container">
           {/* top row — logo · short blurb · donate */}
           <div className="flex flex-col gap-4 border-b border-white/10 pb-5 md:flex-row md:items-center md:justify-between md:gap-8">
             <Link href="/" aria-label={siteName} className="shrink-0">
@@ -153,7 +153,7 @@ export function SiteFooter({ siteName, logoFooter, social, columns, content }: F
    * ---------------------------------------------------------------- */
   return (
     <footer className="bg-surface-dark pb-6 pt-10 md:pb-0">
-      <div className="site-container !max-w-full !px-5 xl:!px-[32px]">
+      <div className="site-container">
         <div className="flex w-full flex-col">
           <div className="flex flex-col border-b border-white/10 pb-5 md:flex-row md:items-center md:justify-between md:pb-[25px]">
             <Link href="/" aria-label={siteName}>
