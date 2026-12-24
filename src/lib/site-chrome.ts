@@ -77,6 +77,7 @@ export const getChrome = cache(async (): Promise<{
       showAbout: Boolean(content.footer.aboutText),
       copyrightText: content.footer.copyrightText,
       creditText: content.footer.creditText,
+      showVersion: content.footer.showVersion !== false,
       showNewsletter: content.footer.showNewsletter,
       newsletterTitle: content.footer.newsletterTitle,
     },

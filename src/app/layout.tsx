@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import type { ReactNode } from "react";
 import { AosInit } from "@/components/aos-init";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { getSettings } from "@/lib/admin/settings";
 import { getSiteContent } from "@/lib/site-content";
 import "./globals.css";
@@ -96,6 +97,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body className={bodyClass}>
         {children}
+        <SmoothScroll />
         <AosInit />
       </body>
     </html>

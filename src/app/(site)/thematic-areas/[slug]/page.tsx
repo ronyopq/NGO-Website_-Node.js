@@ -3,13 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, SectionTitle } from "@/components/ui";
 import { CtaBand, PageBanner } from "@/components/site-blocks";
-import { thematic } from "@/content/ref";
+import { getThematicAreas, referenceThematic } from "@/lib/admin/collections";
 import { opt } from "@/lib/img";
 
-export const dynamicParams = false;
+export const dynamicParams = true;
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
-  return thematic.areas.map((a) => ({ slug: a.slug }));
+  return referenceThematic().map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({
@@ -18,16 +19,18 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const area = thematic.areas.find((a) => a.slug === slug);
+  const areas = await getThematicAreas();
+  const area = areas.find((a) => a.slug === slug);
   return { title: area?.title ?? "Thematic Areas" };
 }
 
 export default async function ThematicAreaPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const area = thematic.areas.find((a) => a.slug === slug);
+  const areas = await getThematicAreas();
+  const area = areas.find((a) => a.slug === slug);
   if (!area) notFound();
 
-  const others = thematic.areas.filter((a) => a.slug !== slug).slice(0, 3);
+  const others = areas.filter((a) => a.slug !== slug).slice(0, 3);
 
   return (
     <>
@@ -51,7 +54,7 @@ export default async function ThematicAreaPage({ params }: { params: Promise<{ s
               if (block.type === "ul") {
                 return (
                   <ul key={i}>
-                    {block.items.map((item) => (
+                    {(block.items ?? []).map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>

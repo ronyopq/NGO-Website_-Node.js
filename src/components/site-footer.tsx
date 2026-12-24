@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronDown, ChevronRight, SocialIcon } from "@/components/ui";
 import type { HeaderMenuItem } from "@/components/site-header";
+import { APP_VERSION } from "@/lib/version";
 
 export type FooterProps = {
   siteName: string;
@@ -18,6 +19,7 @@ export type FooterProps = {
     showAbout: boolean;
     copyrightText: string;
     creditText: string;
+    showVersion: boolean;
     showNewsletter: boolean;
     newsletterTitle: string;
   };
@@ -179,6 +181,11 @@ export function SiteFooter({ siteName, logoFooter, social, columns, content }: F
             <p>
               {copyright}
               {content.creditText ? <span className="ml-2 text-white/60">{content.creditText}</span> : null}
+              {content.showVersion ? (
+                <span className="ml-2 text-white/50" title={`Website version ${APP_VERSION}`}>
+                  v{APP_VERSION}
+                </span>
+              ) : null}
             </p>
             <Link href="/admin" className="text-white/60 transition-all duration-300 hover:text-white">
               Partner portal

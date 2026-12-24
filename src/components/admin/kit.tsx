@@ -54,6 +54,14 @@ export function Card({
   );
 }
 
+/**
+ * Responsive grid for two or more cards. Equal heights, no dead space, and it
+ * collapses to a single column on its own when there is not enough room.
+ */
+export function CardGrid({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`wp-card-grid is-even ${className}`}>{children}</div>;
+}
+
 /* ------------------------------------------------------------------ *
  * Screen title (WordPress h1.wp-heading-inline + .page-title-action)
  * ------------------------------------------------------------------ */
@@ -347,8 +355,8 @@ export function Alert({ tone = "info", title, children }: { tone?: "info" | "war
     <div className={`notice inline ${tones[tone]}`}>
       <p>
         <strong>{title}</strong>
+        {children ? <> {children}</> : null}
       </p>
-      {children ? <p>{children}</p> : null}
     </div>
   );
 }

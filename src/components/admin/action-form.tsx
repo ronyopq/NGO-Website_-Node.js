@@ -7,7 +7,7 @@ import { Notice } from "@/components/admin/kit";
 export function ActionForm({
   action,
   children,
-  className = "grid gap-3",
+  className = "wp-form-body",
   submitLabel,
   submitClass,
   disabled,
@@ -24,9 +24,11 @@ export function ActionForm({
     <form action={formAction} className={className}>
       {children}
       <Notice state={state} />
-      <button type="submit" disabled={disabled || pending} className={submitClass ?? "button button-primary"}>
-        {pending ? "Working…" : submitLabel}
-      </button>
+      <div className="wp-form-actions">
+        <button type="submit" disabled={disabled || pending} className={submitClass ?? "button button-primary"}>
+          {pending ? "Working…" : submitLabel}
+        </button>
+      </div>
     </form>
   );
 }
