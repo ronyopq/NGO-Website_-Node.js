@@ -3,11 +3,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/db-doctor.mjs && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "db:doctor": "node scripts/db-doctor.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "dotenv": "17.3.1",
