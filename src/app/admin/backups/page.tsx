@@ -6,15 +6,20 @@ import { BACKUP_TYPES, backupDiskUsage, listBackups } from "@/lib/admin/backup";
 import { createBackupAction, deleteBackupAction, pruneBackupsAction, restoreBackupAction, runBackupScheduleAction, saveSettingsAction, verifyBackupAction } from "@/app/admin/actions";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
-import { Alert, Badge, Card, Field, PageHeader, Stat, Table, Td, btnPrimary, bytes, dt, inputClass } from "@/components/admin/kit";
+import { Alert, Badge, Card, Field, PageHeader, Stat, Table, Td, btnPrimary, bytes, dt, inputClass , Pagination, readAdminPage } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Backups" };
 
-export default async function BackupsPage({ searchParams }: { searchParams: Promise<{ note?: string }> }) {
+const PER_PAGE = 20;
+
+export default async function BackupsPage({ searchParams }: { searchParams: Promise<{ note?: string; page?: string }> }) {
   const viewer = await requirePerm("backups", "view");
   const params = await searchParams;
-  const [rows, config, usage] = await Promise.all([listBackups(100), getSettings(), Promise.resolve(backupDiskUsage())]);
+  const [allRows, config, usage] = await Promise.all([listBackups(500), getSettings(), Promise.resolve(backupDiskUsage())]);
+  const pages = Math.max(1, Math.ceil(allRows.length / PER_PAGE));
+  const currentPage = Math.min(readAdminPage(params.page), pages);
+  const rows = allRows.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
   const canCreate = can(viewer.permissions, "backups", "create");
   const canDelete = can(viewer.permissions, "backups", "delete");
   const canRestore = can(viewer.permissions, "backups", "restore");
@@ -36,14 +41,14 @@ export default async function BackupsPage({ searchParams }: { searchParams: Prom
       </Alert>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Archives" value={rows.length} />
+        <Stat label="Archives" value={allRows.length} />
         <Stat label="Storage used" value={bytes(usage.bytes)} hint={`${usage.files} file(s) on disk`} />
         <Stat label="Retention" value={`${config.backup.retainCount} backups`} hint={`Schedule: ${config.backup.schedule}`} />
         <Stat label="Storage target" value="Local private" hint="Outside the public web root" tone="good" />
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-        <Card title={`Backup archive (${rows.length})`} description="Each archive is verified with SHA-256 when created and can be re-verified at any time.">
+        <Card title={`Backup archive (${allRows.length})`} description="Each archive is verified with SHA-256 when created and can be re-verified at any time.">
           <Table head={["Name", "Type", "Size", "Checksum", "Verified", "Trigger", "Actions"]} empty={rows.length === 0}>
             {rows.map((row) => (
               <tr key={row.id}>
@@ -74,6 +79,7 @@ export default async function BackupsPage({ searchParams }: { searchParams: Prom
               </tr>
             ))}
           </Table>
+          <Pagination page={currentPage} pages={pages} basePath="/admin/backups" total={allRows.length} perPage={PER_PAGE} noun="archive" nounPlural="archives" />
           {rows.length > 0 && canDelete ? (
             <form action={pruneBackupsAction} className="mt-3">
               <ConfirmButton danger message={`Delete all but the newest ${config.backup.retainCount} archives?`}>Prune to retention limit</ConfirmButton>

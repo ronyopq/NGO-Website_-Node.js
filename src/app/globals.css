@@ -778,3 +778,190 @@ html.aos-ready [data-aos="flip-up"] {
 @media (prefers-reduced-motion: reduce) {
   .site-topbar { transition: none; }
 }
+
+/* =====================================================================
+   Page navigation — pager, breadcrumbs, previous / next, on this page
+   ===================================================================== */
+
+.saf-pager {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.saf-pager-status {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-gray-400, #5b5755);
+  text-align: center;
+}
+.saf-pager-status strong { color: var(--color-gray-800, #1c1917); font-weight: 600; }
+.saf-pager-page {
+  display: inline-block;
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--color-gray-50, #ebeaea);
+  color: var(--color-gray-400, #5b5755);
+}
+.saf-pager-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.saf-pager-num,
+.saf-pager-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--color-gray-50, #ebeaea);
+  background: #fff;
+  color: var(--color-gray-800, #1c1917);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.saf-pager-num:hover,
+.saf-pager-btn:hover {
+  border-color: var(--color-red-600, #971512);
+  color: var(--color-red-600, #971512);
+  transform: translateY(-2px);
+}
+.saf-pager-num.is-current {
+  border-color: var(--color-red-600, #971512);
+  background: var(--color-red-600, #971512);
+  color: #fff;
+}
+.saf-pager-num.is-current:hover { transform: none; color: #fff; }
+.saf-pager-btn.is-disabled {
+  opacity: 0.42;
+  pointer-events: none;
+  transform: none;
+}
+.saf-pager-gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 42px;
+  color: var(--color-gray-400, #5b5755);
+  font-weight: 600;
+}
+@media (max-width: 560px) {
+  .saf-pager-prev span,
+  .saf-pager-next span { display: none; }
+  .saf-pager-btn { padding: 0; min-width: 42px; }
+  .saf-pager-page { display: block; margin: 6px 0 0; padding: 0; border-left: 0; }
+}
+
+/* ------------------------------------------------- skip to content link */
+.saf-skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 20000001;
+  padding: 11px 18px;
+  border-radius: 0 0 10px 10px;
+  background: var(--color-red-600, #971512);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+.saf-skip-link:focus { top: 0; outline: 2px solid #fff; outline-offset: -4px; }
+
+/* ----------------------------------------- previous / next page of a set */
+.saf-page-turn {
+  display: grid;
+  gap: 14px;
+  margin-top: 40px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) { .saf-page-turn { grid-template-columns: 1fr 1fr; } }
+.saf-page-turn a {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-gray-50, #ebeaea);
+  border-radius: 12px;
+  background: #fff;
+  text-decoration: none;
+  transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.saf-page-turn a:hover {
+  border-color: var(--color-red-600, #971512);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px -24px rgb(28 25 23 / 0.5);
+}
+.saf-page-turn .is-next { text-align: right; align-items: flex-end; }
+.saf-page-turn .saf-page-turn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-red-600, #971512);
+}
+.saf-page-turn strong { font-size: 16px; line-height: 23px; font-weight: 600; color: var(--color-gray-800, #1c1917); }
+.saf-page-turn .is-empty { border-style: dashed; opacity: 0.55; pointer-events: none; }
+
+/* --------------------------------------------- “on this page” jump list */
+.saf-onpage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 30px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-gray-50, #ebeaea);
+  border-radius: 12px;
+  background: var(--color-surface, #faf9f5);
+}
+.saf-onpage-label {
+  margin-right: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-gray-400, #5b5755);
+}
+.saf-onpage a {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: #fff;
+  color: var(--color-gray-800, #1c1917);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.saf-onpage a:hover { border-color: var(--color-red-600, #971512); color: var(--color-red-600, #971512); }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* The empty half keeps its column on a wide screen, so “Older article” always
+   sits on the right and “Newer article” always sits on the left. On a phone
+   there is only one column, so the filler is dropped entirely. */
+.saf-page-turn-empty { display: none; }
+@media (min-width: 768px) { .saf-page-turn-empty { display: block; } }

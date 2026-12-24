@@ -8,13 +8,29 @@
  * Format: MAJOR.MINOR.PATCH — see CHANGELOG below for what each release meant.
  */
 
-export const APP_VERSION = "2.4.2";
+export const APP_VERSION = "2.5.0";
 export const APP_VERSION_DATE = "2026-12-24";
 
 export type Release = { version: string; date: string; title: string; notes: string[] };
 
 /** Newest first. Shown under Dashboard → At a Glance and Tools → Version. */
 export const CHANGELOG: Release[] = [
+  {
+    version: "2.5.0",
+    date: "2026-12-24",
+    title: "Page navigation everywhere — numbered pages and a proper trail, on the website and in the admin",
+    notes: [
+      "Numbered pagination on every list on the public website: Blogs & Articles, Impact Stories, Reports & Publications, EOI & Tender, Photo Gallery, Video Gallery, Donors & Partners and the leadership team grid. Each shows ‹ 1 2 3 … › with the current page highlighted, plus “Showing 1–12 of 46”. The page number lives in the address (?page=2), so a page can be bookmarked, shared and indexed by Google, and it works even with JavaScript switched off",
+      "Breadcrumbs on every public page are now also described to search engines, so Google can show the trail in its results",
+      "Skip-to-content link added for keyboard and screen-reader users — press Tab once on any page and jump straight past the menu",
+      "Newer / older article cards at the bottom of every blog post, so readers can keep reading without going back to the list",
+      "“On this page” jump links on long pages — currently the leadership page, which now jumps straight to Leadership or Our Team",
+      "A breadcrumb trail now runs across the top of every admin screen (Dashboard › Website Management › Projects, and so on), showing exactly where you are; it follows the URL automatically and is tappable on a phone",
+      "Pagination in the admin as well: Projects, Reports, Tenders, Gallery, Partners, Team, FAQs and Thematic Areas now page through long lists 20 at a time instead of loading everything at once, and Users, Notifications, Approvals and Backups do the same with the page number in the address",
+      "Paging keeps its place: moving an item up or down, the position numbers and the “first item” protection all stay correct on page 2 and beyond, and the list scrolls itself back into view when you turn a page",
+      "All of it works on a phone — the pagers wrap onto two lines instead of overflowing, and the breadcrumb trail scrolls sideways rather than pushing the layout apart",
+    ],
+  },
   {
     version: "2.4.2",
     date: "2026-12-24",

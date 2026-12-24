@@ -5,20 +5,27 @@ import { notifications } from "@/db/schema";
 import { requirePerm } from "@/lib/admin/auth";
 import { deleteNotificationAction, markAllNotificationsAction, markNotificationAction } from "@/app/admin/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
-import { Badge, Card, PageHeader, Stat, Table, Td, btnPrimary, dt } from "@/components/admin/kit";
+import { Badge, Card, PageHeader, Pagination, Stat, Table, Td, btnPrimary, dt, readAdminPage } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Notifications" };
 
-export default async function NotificationsPage() {
+const PER_PAGE = 25;
+
+export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const viewer = await requirePerm("dashboard", "view");
-  const rows = await db
+  const { page: pageParam } = await searchParams;
+  const page = readAdminPage(pageParam);
+  const allRows = await db
     .select()
     .from(notifications)
     .where(sql`(${notifications.userId} = ${viewer.id} or ${notifications.userId} is null) and (${notifications.roleSlug} is null or ${notifications.roleSlug} = ${viewer.roleSlug})`)
     .orderBy(desc(notifications.createdAt))
-    .limit(80);
-  const unread = rows.filter((row) => !row.read).length;
+    .limit(500);
+  const pages = Math.max(1, Math.ceil(allRows.length / PER_PAGE));
+  const currentPage = Math.min(page, pages);
+  const rows = allRows.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+  const unread = allRows.filter((row) => !row.read).length;
 
   return (
     <>
@@ -34,9 +41,9 @@ export default async function NotificationsPage() {
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="Total notifications" value={rows.length} />
+        <Stat label="Total notifications" value={allRows.length} />
         <Stat label="Unread" value={unread} tone={unread > 0 ? "warn" : "good"} />
-        <Stat label="Alert types" value={new Set(rows.map((r) => r.type)).size} />
+        <Stat label="Alert types" value={new Set(allRows.map((r) => r.type)).size} />
       </div>
 
       <div className="mt-5">
@@ -67,6 +74,7 @@ export default async function NotificationsPage() {
               </tr>
             ))}
           </Table>
+          <Pagination page={currentPage} pages={pages} basePath="/admin/notifications" total={allRows.length} perPage={PER_PAGE} noun="notification" nounPlural="notifications" />
         </Card>
       </div>
     </>

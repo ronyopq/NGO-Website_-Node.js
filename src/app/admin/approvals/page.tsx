@@ -7,18 +7,24 @@ import { applyScheduledPublishing } from "@/lib/admin/content";
 import { can } from "@/lib/admin/rbac";
 import { decideWorkflowAction, refreshScheduledWorkAction, scheduleWorkflowAction } from "@/app/admin/actions";
 import { ConfirmButton, SubmitButton } from "@/components/admin/confirm-button";
-import { Alert, Badge, Card, PageHeader, Stat, Table, Td, btnPrimary, dt, inputClass } from "@/components/admin/kit";
+import { Alert, Badge, Card, PageHeader, Pagination, Stat, Table, Td, btnPrimary, dt, inputClass, readAdminPage } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Approvals" };
 
-export default async function ApprovalsPage() {
+const PER_PAGE = 20;
+
+export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const viewer = await requirePerm("approvals", "view");
+  const { page: pageParam } = await searchParams;
   const published = await applyScheduledPublishing({ id: viewer.id, username: viewer.username });
-  const rows = await db.select().from(workflowItems).orderBy(desc(workflowItems.createdAt)).limit(60);
+  const allRows = await db.select().from(workflowItems).orderBy(desc(workflowItems.createdAt)).limit(500);
+  const pages = Math.max(1, Math.ceil(allRows.length / PER_PAGE));
+  const currentPage = Math.min(readAdminPage(pageParam), pages);
+  const rows = allRows.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
   const canApprove = can(viewer.permissions, "approvals", "approve");
 
-  const count = (status: string) => rows.filter((row) => row.status === status).length;
+  const count = (status: string) => allRows.filter((row) => row.status === status).length;
 
   return (
     <>
@@ -98,6 +104,7 @@ export default async function ApprovalsPage() {
               </tr>
             ))}
           </Table>
+          <Pagination page={currentPage} pages={pages} basePath="/admin/approvals" total={allRows.length} perPage={PER_PAGE} noun="item" nounPlural="items" />
         </Card>
       </div>
     </>

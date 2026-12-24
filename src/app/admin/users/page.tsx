@@ -15,22 +15,27 @@ import {
 } from "@/app/admin/actions";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton, SubmitButton } from "@/components/admin/confirm-button";
-import { Alert, Badge, Card, Field, PageHeader, Table, Td, btnGhost, dt, inputClass } from "@/components/admin/kit";
+import { Alert, Badge, Card, Field, PageHeader, Pagination, Table, Td, btnGhost, dt, inputClass, readAdminPage } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Users" };
 
-export default async function UsersPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+const PER_PAGE = 20;
+
+export default async function UsersPage({ searchParams }: { searchParams: Promise<{ edit?: string; page?: string }> }) {
   const viewer = await requirePerm("users", "view");
   const params = await searchParams;
-  const [users, roleRows, departmentRows, sessions] = await Promise.all([
+  const [allUsers, roleRows, departmentRows, sessions] = await Promise.all([
     db.select({ user: adminUsers, role: roles, department: departments }).from(adminUsers).innerJoin(roles, eq(roles.id, adminUsers.roleId)).leftJoin(departments, eq(departments.id, adminUsers.departmentId)).orderBy(asc(adminUsers.fullName)),
     db.select().from(roles).orderBy(asc(roles.name)),
     db.select().from(departments).orderBy(asc(departments.name)),
     db.select().from(adminSessions).where(isNull(adminSessions.revokedAt)).orderBy(desc(adminSessions.createdAt)).limit(30),
   ]);
 
-  const editing = users.find((row) => row.user.id === Number(params.edit ?? 0));
+  const pages = Math.max(1, Math.ceil(allUsers.length / PER_PAGE));
+  const currentPage = Math.min(readAdminPage(params.page), pages);
+  const users = allUsers.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+  const editing = allUsers.find((row) => row.user.id === Number(params.edit ?? 0));
   const manageUsers = can(viewer.permissions, "users", "manage_users");
 
   return (
@@ -45,7 +50,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       {!manageUsers ? <Alert tone="info" title="Read-only view">Your role can list users but cannot change accounts. Actions are hidden and also blocked server-side.</Alert> : null}
 
       <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-        <Card title={`Administrator accounts (${users.length})`} description="Every account, role, department and last sign-in.">
+        <Card title={`Administrator accounts (${allUsers.length})`} description="Every account, role, department and last sign-in.">
           <Table head={["Name", "Role", "Department", "Status", "Last login", "Actions"]} empty={users.length === 0}>
             {users.map((row) => (
               <tr key={row.user.id}>
@@ -84,6 +89,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               </tr>
             ))}
           </Table>
+          <Pagination page={currentPage} pages={pages} basePath="/admin/users" total={allUsers.length} perPage={PER_PAGE} noun="account" nounPlural="accounts" extra={params.edit ? `&edit=${encodeURIComponent(params.edit)}` : ""} />
         </Card>
 
         <div className="space-y-5">

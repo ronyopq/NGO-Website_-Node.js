@@ -12,6 +12,7 @@ import {
   type ActionState,
 } from "@/app/admin/collections-actions";
 import { Notice } from "@/components/admin/kit";
+import { ClientPager, usePageSlice } from "@/components/client-pager";
 import type { Faq } from "@/lib/admin/collections";
 
 const blank = (): Faq => ({ id: 0, question: "", answer: "", enabled: true, sortOrder: 0 });
@@ -29,9 +30,14 @@ export function FaqManager({
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Faq | null>(null);
+  const [page, setPage] = useState(1);
+  const perPage = 20;
   const [checked, setChecked] = useState<number[]>([]);
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveFaqAction, {});
   const [importState, importAction, importing] = useActionState<ActionState, FormData>(importFaqsAction, {});
+
+  const { rows, total, pages, page: currentPage } = usePageSlice(faqs, page, perPage);
+  const offset = (currentPage - 1) * perPage;
 
   return (
     <div>
@@ -87,8 +93,8 @@ export function FaqManager({
           <p>Import the questions already on the FAQ page, or write a new one.</p>
         </div>
       ) : (
-        <ul className="faq-list">
-          {faqs.map((faq, index) => (
+        <ul className="faq-list" id="faq-manager-list">
+          {rows.map((faq, index) => (
             <li key={faq.id} className={`faq-item${faq.enabled ? "" : " is-hidden"}`}>
               {canEdit || canDelete ? (
                 <label className="faq-item-check">
@@ -108,7 +114,7 @@ export function FaqManager({
                 <p className="faq-item-answer">{faq.answer}</p>
                 <p className="faq-item-meta">
                   {faq.enabled ? <span className="wp-badge wp-badge-good">Shown</span> : <span className="wp-badge wp-badge-warn">Hidden</span>}
-                  <span className="description">Position {index + 1}</span>
+                  <span className="description">Position {offset + index + 1}</span>
                 </p>
               </div>
 
@@ -160,6 +166,17 @@ export function FaqManager({
           ))}
         </ul>
       )}
+
+      <ClientPager
+        page={currentPage}
+        pages={pages}
+        total={total}
+        perPage={perPage}
+        onPage={setPage}
+        noun="question"
+        nounPlural="questions"
+        scrollTargetId="faq-manager-list"
+      />
 
       {editing ? (
         <FaqEditor

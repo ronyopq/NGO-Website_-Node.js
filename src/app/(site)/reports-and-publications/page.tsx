@@ -3,6 +3,7 @@ import { ChevronRight, SectionTitle } from "@/components/ui";
 import { CtaBand, PageBanner } from "@/components/site-blocks";
 import { opt } from "@/lib/img";
 import { GALLERY_BANNERS } from "@/content/extra";
+import { SitePagination, paginate, readPage } from "@/components/pagination";
 import { getPublications } from "@/lib/admin/site-lists";
 
 export const dynamic = "force-dynamic";
@@ -13,9 +14,10 @@ export const metadata: Metadata = {
 };
 
 /** Our Impact → Reports & Publications. Driven by admin → Reports & publications. */
-export default async function ReportsPage() {
-  const publications = await getPublications();
-  const categories = Array.from(new Set(publications.map((p) => p.category).filter(Boolean)));
+export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const [{ page: pageParam }, allPublications] = await Promise.all([searchParams, getPublications()]);
+  const categories = Array.from(new Set(allPublications.map((p) => p.category).filter(Boolean)));
+  const publications = paginate(allPublications, readPage(pageParam), 12);
 
   return (
     <>
@@ -30,7 +32,7 @@ export default async function ReportsPage() {
           </p>
 
           <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {publications.map((item, index) => (
+            {publications.rows.map((item, index) => (
               <li
                 key={`${item.title}-${index}`}
                 data-aos="fade-up"
@@ -66,6 +68,15 @@ export default async function ReportsPage() {
               </li>
             ))}
           </ul>
+          <SitePagination
+            page={publications.page}
+            pages={publications.pages}
+            basePath="/reports-and-publications"
+            total={publications.total}
+            perPage={publications.perPage}
+            noun="publication"
+            nounPlural="publications"
+          />
         </div>
       </section>
 

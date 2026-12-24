@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBand, PageBanner } from "@/components/site-blocks";
+import { OnThisPage } from "@/components/on-this-page";
 import { SectionTitle } from "@/components/ui";
 import { opt } from "@/lib/img";
 import { TeamGrid } from "@/components/team-grid";
@@ -40,8 +41,19 @@ export default async function LeadershipPage() {
       />
 
       {/* --------------------------------------------------- featured leaders */}
+      {showLeaders.length > 0 || rest.length > 0 ? (
+        <div className="site-container pt-[30px] md:pt-[40px]">
+          <OnThisPage
+            items={[
+              ...(showLeaders.length > 0 ? [{ id: "leadership", label: "Leadership" }] : []),
+              ...(rest.length > 0 ? [{ id: "our-team", label: text.leadershipTeamHeading || "Our Team" }] : []),
+            ]}
+          />
+        </div>
+      ) : null}
+
       {showLeaders.length > 0 ? (
-        <section className="py-[50px] md:py-[90px]">
+        <section id="leadership" className="scroll-mt-[120px] py-[50px] md:py-[90px]">
           <div className="site-container">
             <SectionTitle className="mb-3">Leadership</SectionTitle>
             <p data-aos="fade-up" className="mb-10 max-w-[680px] text-base leading-[26px] text-gray-600">
@@ -123,7 +135,7 @@ export default async function LeadershipPage() {
       ) : null}
 
       {/* ------------------------------------------------------- the team grid */}
-      <section className="bg-surface py-[50px] md:py-[100px]">
+      <section id="our-team" className="scroll-mt-[120px] bg-surface py-[50px] md:py-[100px]">
         <div className="site-container">
           <SectionTitle className="mb-3">{text.leadershipTeamHeading}</SectionTitle>
           <p data-aos="fade-up" className="max-w-[740px] text-base font-normal leading-[26px] text-gray-600">

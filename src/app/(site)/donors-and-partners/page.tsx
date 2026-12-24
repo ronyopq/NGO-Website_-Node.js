@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SectionTitle } from "@/components/ui";
 import { CtaBand, PageBanner } from "@/components/site-blocks";
 import { opt } from "@/lib/img";
+import { SitePagination, paginate, readPage } from "@/components/pagination";
 import { getPartners } from "@/lib/admin/site-lists";
 import { PARTNER_PAGE_COPY } from "@/content/extra";
 import { getPageOverride } from "@/lib/admin/pages";
@@ -24,9 +25,10 @@ export async function generateMetadata(): Promise<Metadata> {
  * partner on this page can be added, renamed, reordered, linked or hidden
  * without touching any code.
  */
-export default async function PartnersPage() {
-  const [partners, override] = await Promise.all([getPartners(), getPageOverride("/donors-and-partners")]);
-  const types = Array.from(new Set(partners.map((p) => p.category).filter(Boolean)));
+export default async function PartnersPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const [{ page: pageParam }, allPartners, override] = await Promise.all([searchParams, getPartners(), getPageOverride("/donors-and-partners")]);
+  const partners = paginate(allPartners, readPage(pageParam), 20);
+  const types = Array.from(new Set(allPartners.map((p) => p.category).filter(Boolean)));
   const title = override.title || PARTNER_PAGE_COPY.title;
 
   return (
@@ -58,17 +60,17 @@ export default async function PartnersPage() {
         <div className="site-container">
           <SectionTitle className="mb-3">Our donors &amp; partners</SectionTitle>
           <p data-aos="fade-up" className="mb-8 max-w-[720px] text-base leading-[26px] text-gray-600">
-            {partners.length} organisations work with us across Asia and Africa
+            {partners.total} organisations work with us across Asia and Africa
             {types.length > 1 ? ` — ${types.join(", ")}.` : "."}
           </p>
 
-          {partners.length === 0 ? (
+          {partners.total === 0 ? (
             <p className="text-base leading-[26px] text-gray-600">
               No partners are listed at the moment. They can be added in the admin under Content → Donors &amp; Partners.
             </p>
           ) : (
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-4 xl:grid-cols-5">
-              {partners.map((partner, index) => {
+              {partners.rows.map((partner, index) => {
                 const inner = (
                   <>
                     {partner.logo ? (
@@ -112,6 +114,15 @@ export default async function PartnersPage() {
               })}
             </ul>
           )}
+          <SitePagination
+            page={partners.page}
+            pages={partners.pages}
+            basePath="/donors-and-partners"
+            total={partners.total}
+            perPage={partners.perPage}
+            noun="organisation"
+            nounPlural="organisations"
+          />
         </div>
       </section>
 

@@ -9,6 +9,7 @@ import { WpIcon } from "@/components/admin/wp/icons";
 import { AdminNavProgress } from "@/components/admin/nav-progress";
 import { Toaster, toast } from "@/components/admin/toast";
 import { CommandPalette, type PaletteCommand } from "@/components/admin/command-palette";
+import { AdminBreadcrumbs } from "@/components/admin/breadcrumbs";
 import type { AdminMenuItem } from "@/lib/admin/menu";
 
 export type ShellNavItem = { href: string; label: string; exact?: boolean; permission?: boolean };
@@ -565,7 +566,10 @@ export function AdminShell({
       <div id="wpcontent">
         <div id="wpbody">
           <div id="wpbody-content">
-            <div className="wrap">{children}</div>
+            <div className="wrap">
+              <AdminBreadcrumbs menu={menu} />
+              {children}
+            </div>
             <div className="wp-clear" />
           </div>
         </div>

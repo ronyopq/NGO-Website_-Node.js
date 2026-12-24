@@ -282,32 +282,72 @@ export function Tabs({
  * Pagination (WordPress .tablenav-pages)
  * ------------------------------------------------------------------ */
 
-export function Pagination({ page, pages, basePath, extra = "" }: { page: number; pages: number; basePath: string; extra?: string }) {
+export function Pagination({
+  page,
+  pages,
+  basePath,
+  extra = "",
+  total,
+  perPage,
+  noun = "item",
+  nounPlural,
+}: {
+  page: number;
+  pages: number;
+  basePath: string;
+  extra?: string;
+  /** Total number of records, for the “Showing 21–40 of 96” line. */
+  total?: number;
+  perPage?: number;
+  noun?: string;
+  nounPlural?: string;
+}) {
   if (pages <= 1) return null;
 
+  const current = Math.min(Math.max(1, page), pages);
   const href = (target: number) => `${basePath}?page=${target}${extra}`;
   const window: number[] = [];
-  const from = Math.max(1, Math.min(page - 2, pages - 4));
-  const to = Math.min(pages, Math.max(page + 2, 5));
+  const from = Math.max(1, Math.min(current - 2, pages - 4));
+  const to = Math.min(pages, Math.max(current + 2, 5));
   for (let i = from; i <= to; i += 1) window.push(i);
+
+  const label = nounPlural ?? `${noun}s`;
+  const showRange = typeof total === "number" && typeof perPage === "number" && total > 0;
+  const first = showRange ? (current - 1) * perPage! + 1 : 0;
+  const last = showRange ? Math.min(current * perPage!, total!) : 0;
 
   return (
     <div className="tablenav">
       <span className="displaying-num">
-        Page {page} of {pages}
+        {showRange ? (
+          <>
+            Showing <strong>{first}</strong>–<strong>{last}</strong> of <strong>{total}</strong> {total === 1 ? noun : label}
+          </>
+        ) : (
+          `Page ${current} of ${pages}`
+        )}
       </span>
       <nav className="tablenav-pages" aria-label="Pagination">
-        {page <= 1 ? (
+        {current > 1 ? (
+          <Link className="page-numbers first" href={href(1)} aria-label="First page">
+            «
+          </Link>
+        ) : (
+          <span className="page-numbers disabled" aria-hidden>
+            «
+          </span>
+        )}
+        {current <= 1 ? (
           <span className="page-numbers disabled" aria-hidden>
             ‹
           </span>
         ) : (
-          <Link className="page-numbers prev" href={href(page - 1)} aria-label="Previous page">
+          <Link className="page-numbers prev" href={href(current - 1)} aria-label="Previous page" rel="prev">
             ‹
           </Link>
         )}
         {window.map((n) =>
-          n === page ? (
+          n === current ? (
             <span key={n} className="page-numbers current" aria-current="page">
               {n}
             </span>
@@ -317,18 +357,35 @@ export function Pagination({ page, pages, basePath, extra = "" }: { page: number
             </Link>
           )
         )}
-        {page >= pages ? (
+        {current >= pages ? (
           <span className="page-numbers disabled" aria-hidden>
             ›
           </span>
         ) : (
-          <Link className="page-numbers next" href={href(page + 1)} aria-label="Next page">
+          <Link className="page-numbers next" href={href(current + 1)} aria-label="Next page" rel="next">
             ›
           </Link>
+        )}
+        {current < pages ? (
+          <Link className="page-numbers last" href={href(pages)} aria-label="Last page">
+            »
+          </Link>
+        ) : (
+          <span className="page-numbers disabled" aria-hidden>
+            »
+          </span>
         )}
       </nav>
     </div>
   );
+}
+
+/** Reads `?page=` for an admin screen — anything odd becomes page 1. */
+export function readAdminPage(value: string | string[] | undefined): number {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const parsed = Number.parseInt(String(raw ?? "1"), 10);
+  if (!Number.isFinite(parsed) || parsed < 1) return 1;
+  return Math.min(parsed, 10_000);
 }
 
 /* ------------------------------------------------------------------ *

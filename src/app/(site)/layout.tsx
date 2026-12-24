@@ -25,8 +25,14 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       {css ? <style id="saf-design" dangerouslySetInnerHTML={{ __html: css }} /> : null}
       {design.customHeadHtml ? <div hidden dangerouslySetInnerHTML={{ __html: design.customHeadHtml }} /> : null}
       <div className="flex min-h-screen flex-col">
+        {/* Keyboard and screen-reader visitors can jump straight past the menu. */}
+        <a href="#main-content" className="saf-skip-link">
+          Skip to the main content
+        </a>
         {showHeader ? <SiteHeader {...header} /> : null}
-        <main className="flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+          {children}
+        </main>
         {showFooter ? <SiteFooter {...footer} /> : null}
         <VisitTracker />
       </div>

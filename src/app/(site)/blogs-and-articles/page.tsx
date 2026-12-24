@@ -4,7 +4,9 @@ import { SubscribeForm } from "@/components/forms";
 import { BlogCard } from "@/components/home-client";
 import { SectionTitle } from "@/components/ui";
 import { PageBanner } from "@/components/site-blocks";
+import { SitePagination, paginate, readPage } from "@/components/pagination";
 import { formatDate } from "@/lib/img";
+import { getReading } from "@/lib/admin/settings";
 import { getStories } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +19,10 @@ export const metadata: Metadata = {
 export default async function BlogsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ region?: string; q?: string }>;
+  searchParams: Promise<{ region?: string; q?: string; page?: string }>;
 }) {
-  const { region, q } = await searchParams;
-  const stories = await getStories(100);
+  const { region, q, page: pageParam } = await searchParams;
+  const [stories, reading] = await Promise.all([getStories(500), getReading()]);
 
   const regions = Array.from(new Set(stories.map((s) => s.country))).sort();
   const activeRegion = region && regions.includes(region) ? region : null;
@@ -32,6 +34,11 @@ export default async function BlogsPage({
     if (needle && !`${s.title} ${s.excerpt}`.toLowerCase().includes(needle)) return false;
     return true;
   });
+
+  // One page of results. The region and the search term stay in the address, so
+  // paging never drops the visitor back to an unfiltered list.
+  const { rows, total, pages, page, perPage } = paginate(filtered, readPage(pageParam), reading.postsPerPage);
+  const pagerParams = { region: activeRegion ?? "", q: query };
 
   const chip = (selected: boolean) =>
     `rounded-full border px-5 py-[9px] text-sm font-semibold leading-[22px] transition-all duration-300 ${
@@ -109,7 +116,7 @@ export default async function BlogsPage({
             </div>
           ) : (
             <div className="mt-10 grid grid-cols-1 gap-x-[30px] gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((s) => (
+              {rows.map((s) => (
                 <div key={s.id} data-aos="fade-up">
                   <BlogCard
                     post={{
@@ -124,6 +131,17 @@ export default async function BlogsPage({
               ))}
             </div>
           )}
+
+          <SitePagination
+            page={page}
+            pages={pages}
+            basePath="/blogs-and-articles"
+            params={pagerParams}
+            total={total}
+            perPage={perPage}
+            noun="article"
+            nounPlural="articles"
+          />
         </div>
       </section>
 

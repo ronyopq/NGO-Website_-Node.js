@@ -77,8 +77,29 @@ export async function PageBanner({
   const finalTitle = override?.title || title;
   const finalImage = override?.image || image || content.identity.defaultBanner;
 
+  // The same trail the visitor can see, offered to search engines as well, so
+  // the page shows its place in the site in search results.
+  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? content.identity.websiteUrl ?? "https://www.susagfoundation.org").replace(/\/$/, "");
+  // The visible trail is lower-cased in the markup and title-cased by CSS;
+  // search engines read the raw string, so it is title-cased here instead.
+  const titleCase = (value: string) => value.replace(/\b([a-z])/g, (match) => match.toUpperCase());
+  const trail = [{ label: "Home", href: "/" }, ...crumbs.map((crumb) => ({ label: titleCase(crumb.label), href: crumb.href ?? path ?? "" }))].filter(
+    (crumb) => crumb.label,
+  );
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: crumb.label,
+      ...(crumb.href ? { item: `${base}${crumb.href.startsWith("/") ? crumb.href : `/${crumb.href}`}` } : {}),
+    })),
+  };
+
   return (
     <section className="relative h-[254px] w-full md:h-[368px] hxl:h-[441px]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <div className="z-0 flex h-full w-full bg-green-900/90 pt-[68px] hxl:pt-[141px]">
         <div className="relative flex h-[186px] grow flex-col items-center justify-center md:h-[312px] hxl:h-[300px]">
           <div data-aos="fade-right" className="site-container absolute top-[10px] md:top-[15px]">

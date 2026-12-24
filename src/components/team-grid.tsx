@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ClientPager, usePageSlice } from "@/components/client-pager";
 import { opt } from "@/lib/img";
+
+const PER_PAGE = 12;
 
 export type PublicPerson = {
   id: number;
@@ -25,6 +28,7 @@ export function TeamGrid({ people, countries }: { people: PublicPerson[]; countr
   const [filter, setFilter] = useState<string>("All");
   const [open, setOpen] = useState<PublicPerson | null>(null);
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
 
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -35,6 +39,9 @@ export function TeamGrid({ people, countries }: { people: PublicPerson[]; countr
     });
   }, [people, filter, query]);
 
+  // Searching or filtering always starts again at the first page.
+  const { rows, total, pages, page: currentPage } = usePageSlice(visible, page, PER_PAGE);
+
   return (
     <>
       <div className="mt-8 flex flex-col gap-4 md:mt-10 md:flex-row md:items-center md:justify-between">
@@ -44,7 +51,10 @@ export function TeamGrid({ people, countries }: { people: PublicPerson[]; countr
               <button
                 key={country}
                 type="button"
-                onClick={() => setFilter(country)}
+                onClick={() => {
+                  setFilter(country);
+                  setPage(1);
+                }}
                 className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-300 ${
                   filter === country
                     ? "border-red-600 bg-red-600 text-white"
@@ -67,7 +77,10 @@ export function TeamGrid({ people, countries }: { people: PublicPerson[]; countr
           <input
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
             placeholder="Search the team…"
             className="w-full rounded-full border border-gray-50 bg-white px-5 py-2.5 text-sm text-gray-800 outline-none transition-colors duration-300 placeholder:text-gray-400 focus:border-red-600"
           />
@@ -77,8 +90,8 @@ export function TeamGrid({ people, countries }: { people: PublicPerson[]; countr
       {visible.length === 0 ? (
         <p className="mt-10 text-base text-gray-600">Nobody matches that search yet — try another name or clear the filters.</p>
       ) : (
-        <ul className="mt-8 grid w-full grid-cols-1 gap-5 sm:grid-cols-2 md:gap-[26px] lg:grid-cols-3 xl:grid-cols-4">
-          {visible.map((person, index) => (
+        <ul id="team-grid" className="mt-8 grid w-full grid-cols-1 gap-5 sm:grid-cols-2 md:gap-[26px] lg:grid-cols-3 xl:grid-cols-4">
+          {rows.map((person, index) => (
             <li key={person.id} data-aos="fade-up" data-aos-delay={String(Math.min(index, 6) * 60)}>
               <button
                 type="button"
@@ -124,6 +137,17 @@ export function TeamGrid({ people, countries }: { people: PublicPerson[]; countr
           ))}
         </ul>
       )}
+
+      <ClientPager
+        page={currentPage}
+        pages={pages}
+        total={total}
+        perPage={PER_PAGE}
+        onPage={setPage}
+        noun="person"
+        nounPlural="people"
+        scrollTargetId="team-grid"
+      />
 
       {open ? (
         <div
