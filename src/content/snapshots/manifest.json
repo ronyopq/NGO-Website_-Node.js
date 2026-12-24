@@ -1,0 +1,80 @@
+[
+ {
+  "path": "about-us",
+  "file": "about-us.html",
+  "title": "About Us",
+  "size": 3385
+ },
+ {
+  "path": "about-us/who-we-are",
+  "file": "about-us--who-we-are.html",
+  "title": "Who we are",
+  "size": 14848
+ },
+ {
+  "path": "about-us/our-history",
+  "file": "about-us--our-history.html",
+  "title": "Our History",
+  "size": 18524
+ },
+ {
+  "path": "our-work",
+  "file": "our-work.html",
+  "title": "Our work",
+  "size": 7417
+ },
+ {
+  "path": "global-presence",
+  "file": "global-presence.html",
+  "title": "Global Presence",
+  "size": 7624
+ },
+ {
+  "path": "our-impact",
+  "file": "our-impact.html",
+  "title": "Our Impact",
+  "size": 9406
+ },
+ {
+  "path": "get-involved",
+  "file": "get-involved.html",
+  "title": "Get Involved",
+  "size": 13253
+ },
+ {
+  "path": "donors-and-partners",
+  "file": "donors-and-partners.html",
+  "title": "Donors & Partners",
+  "size": 29841
+ },
+ {
+  "path": "thematic-areas",
+  "file": "thematic-areas.html",
+  "title": "Thematic Areas",
+  "size": 18257
+ },
+ {
+  "path": "career",
+  "file": "career.html",
+  "title": "Career",
+  "size": 17274
+ },
+ {
+  "path": "our-culture",
+  "file": "our-culture.html",
+  "title": "Our Culture",
+  "size": 30289
+ },
+ {
+  "path": "switzerland",
+  "file": "switzerland.html",
+  "title": "Switzerland",
+  "size": 6177
+ },
+ {
+  "path": "contact-us",
+  "file": "contact-us.html",
+  "title": "Contact Us",
+  "size": 4936
+ }
+]

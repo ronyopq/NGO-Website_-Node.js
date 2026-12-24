@@ -1,0 +1,711 @@
+{
+ "nav": [
+  {
+   "title": "About Us",
+   "href": "/about-us",
+   "banner": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/WhatsApp-Image-2025-02-20-at-2.50.30-PM.jpeg",
+   "children": [
+    {
+     "title": "Who we are",
+     "href": "/about-us/who-we-are",
+     "children": []
+    },
+    {
+     "title": "Our leadership",
+     "href": "/about-us/our-leadership",
+     "children": []
+    },
+    {
+     "title": "Our history",
+     "href": "/about-us/our-history",
+     "children": []
+    }
+   ]
+  },
+  {
+   "title": "Our Work",
+   "href": "/our-work",
+   "banner": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image.jpg",
+   "children": [
+    {
+     "title": "Projects & Programs",
+     "href": "/projects-and-programs",
+     "children": []
+    },
+    {
+     "title": "Donors & Partners",
+     "href": "/donors-and-partners",
+     "children": []
+    },
+    {
+     "title": "Thematic Areas",
+     "href": "/thematic-areas",
+     "children": []
+    }
+   ]
+  },
+  {
+   "title": "Global Presence",
+   "href": "/global-presence",
+   "banner": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/WhatsApp-Image-2025-03-17-at-2.21.55-PM.jpeg",
+   "children": [
+    {
+     "title": "Switzerland (HQ)",
+     "href": "",
+     "children": [
+      {
+       "title": "Overview",
+       "href": "/switzerland"
+      },
+      {
+       "title": "Contact Us",
+       "href": "/switzerland/contact-us"
+      }
+     ]
+    },
+    {
+     "title": "Bangladesh",
+     "href": "",
+     "children": [
+      {
+       "title": "Overview",
+       "href": "/bangladesh"
+      },
+      {
+       "title": "Our Leadership",
+       "href": "/bangladesh/our-leadership"
+      },
+      {
+       "title": "Projects & Programs",
+       "href": "/bangladesh/projects-and-programs"
+      },
+      {
+       "title": "Contact Us",
+       "href": "/bangladesh/contact-us"
+      }
+     ]
+    },
+    {
+     "title": "Kenya",
+     "href": "",
+     "children": [
+      {
+       "title": "Overview",
+       "href": "/kenya"
+      },
+      {
+       "title": "Our Leadership",
+       "href": "/kenya/our-leadership"
+      },
+      {
+       "title": "Projects & Programs",
+       "href": "/kenya/projects-and-programs"
+      },
+      {
+       "title": "Contact Us",
+       "href": "/kenya/contact-us"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Our Impact",
+   "href": "/our-impact",
+   "banner": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/Mega-menu_Our-Impact.jpg",
+   "children": [
+    {
+     "title": "Reports & Publications",
+     "href": "/reports-and-publications",
+     "children": []
+    },
+    {
+     "title": "Impact Stories",
+     "href": "/impact-stories",
+     "children": []
+    },
+    {
+     "title": "Blogs and Articles | Media",
+     "href": "/blogs-and-articles",
+     "children": []
+    },
+    {
+     "title": "Media Gallery",
+     "href": "",
+     "children": [
+      {
+       "title": "Photo Gallery",
+       "href": "/photo-gallery"
+      },
+      {
+       "title": "Video Gallery",
+       "href": "/video-gallery"
+      }
+     ]
+    },
+    {
+     "title": "Download Logo",
+     "href": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/SAF_Logos.zip",
+     "children": []
+    }
+   ]
+  },
+  {
+   "title": "Get Involved",
+   "href": "/get-involved",
+   "banner": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/Megamenu-Get-involved-scaled.jpg",
+   "children": [
+    {
+     "title": "Our Culture",
+     "href": "/our-culture",
+     "children": []
+    },
+    {
+     "title": "Career",
+     "href": "/career",
+     "children": []
+    },
+    {
+     "title": "Contact Us",
+     "href": "/contact-us",
+     "children": []
+    },
+    {
+     "title": "FAQ",
+     "href": "/faq",
+     "children": []
+    },
+    {
+     "title": "EOI and Tender",
+     "href": "/eoi-and-tender",
+     "children": []
+    }
+   ]
+  }
+ ],
+ "home": {
+  "ourWork": [
+   {
+    "title": "Climate Smart Agriculture",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/our-work-1.png",
+    "text": "SAF promotes climate-smart solutions like precision agriculture, water-efficient technologies, and renewable energy to help smallholders adapt to climate change while reducing agriculture's carbon footprint.",
+    "href": "/thematic-areas/climate-smart-agriculture"
+   },
+   {
+    "title": "Agri-Entrepreneurship",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/our-work-2.png",
+    "text": "Through Farmers’ Hubs, SAF connects smallholders to inputs, machinery, markets, info and advisory, improving productivity, incomes, and access to quality services.",
+    "href": "/thematic-areas/agri-entrepreneurship"
+   },
+   {
+    "title": "Insurance & Risk Mitigation",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/our-work-3.png",
+    "text": "SAF facilitates the tailored agricultural insurance and its market development to protect smallholders from climate risks, enabling them to invest confidently and secure their livelihoods.",
+    "href": "/thematic-areas/insurance-and-risk-mitigation"
+   },
+   {
+    "title": "Food & Nutrition",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/Food-and-Nurtrition-.jpg",
+    "text": "SAF strengthens urban food systems by promoting agroecological practices, nutrition-sensitive value chains, and behavioral change for improved health and food security.",
+    "href": "/thematic-areas/food-nutrition"
+   },
+   {
+    "title": "Carbon Credit",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/our-work-5.png",
+    "text": "SAF helps farmers adopt sustainable practices in agroforestry and field crops, linking them to carbon credit markets to increase income and combat climate change.",
+    "href": "/thematic-areas/carbon-credit"
+   },
+   {
+    "title": "Seed Systems",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/our-work-6.png",
+    "text": "Through the Seeds program, SAF improves smallholders’ access to high-quality seeds, enhancing productivity and food security.",
+    "href": "/thematic-areas/seed-systems"
+   }
+  ],
+  "counters": [
+   {
+    "number": 3.1,
+    "suffix": "M",
+    "details": "Small holders supported (Up from 2.7 M in 2022)"
+   },
+   {
+    "number": 45.0,
+    "suffix": "%",
+    "details": "of supported farmers are women (Up from 29% in 2022)"
+   },
+   {
+    "number": 75.0,
+    "suffix": "%",
+    "details": "of farmers reporting at least 20% increased revenues"
+   },
+   {
+    "number": 57.0,
+    "suffix": "%",
+    "details": "of entrepreneurs are women (Up from 36% in 2022)"
+   }
+  ],
+  "videos": [
+   {
+    "youtube": "wn4W2KKn69w",
+    "thumb": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/happy-farmer-scaled.jpg",
+    "title": "Rebranding from SFSA to SAF"
+   },
+   {
+    "youtube": "f3H1KPn9v_0",
+    "thumb": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/WhatsApp-Image-2025-02-24-at-3.56.57-PM.jpeg",
+    "title": "Bangladesh: An Experience of Crop Insurance"
+   },
+   {
+    "youtube": "009xDLEpQQk",
+    "thumb": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/WhatsApp-Image-2025-02-24-at-4.00.50-PM.jpeg",
+    "title": "A Tale of Farmers' Hub"
+   },
+   {
+    "youtube": "6bMp-ERY_Os",
+    "thumb": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image12-1.png",
+    "title": "Farmers' Hub Business Sustainability Model"
+   },
+   {
+    "youtube": "gneDFORAVy4",
+    "thumb": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/video-thumbnail-2-scaled.jpg",
+    "title": "Women and Youth Inclusion through the NICE Project in Kenya"
+   },
+   {
+    "youtube": "x8Iv_G0spwA",
+    "thumb": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/video-thumbnail-3.jpg",
+    "title": "Women's Diverse Education in Agriculture Diversity & Inclusion SFSA Bangladesh"
+   }
+  ],
+  "sdgs": [
+   {
+    "number": "01",
+    "title": "No proverty",
+    "text": "Eradicate extreme poverty for all people everywhere.",
+    "icon": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/no-proverty.svg",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/1.jpg",
+    "color": "#EF695C"
+   },
+   {
+    "number": "02",
+    "title": "zero hunger",
+    "text": "End hunger, achieve food security, improve nutrition, and promote sustainable agriculture.",
+    "icon": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/zero-hunger.svg",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/2.jpg",
+    "color": "#D8B060"
+   },
+   {
+    "number": "03",
+    "title": "good health and well-being",
+    "text": "Ensure healthy lives and promote well-being for all at all ages.",
+    "icon": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/good-health.svg",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/3.jpg",
+    "color": "#5CAC6F"
+   },
+   {
+    "number": "05",
+    "title": "gender equality",
+    "text": "Achieve gender equality and empower all women and girls.",
+    "icon": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/gender-equality.svg",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/4.jpg",
+    "color": "#EF695C"
+   },
+   {
+    "number": "06",
+    "title": "clean water and sanitation",
+    "text": "Ensure availability and sustainable management of water and sanitation for all.",
+    "icon": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/clean-water.svg",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/5.jpg",
+    "color": "#58C0DD"
+   },
+   {
+    "number": "08",
+    "title": "decent work and economic growth",
+    "text": "Promote sustained, inclusive, and sustainable economic growth, full and productive employment, and decent work for all.",
+    "icon": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/economic-growth.svg",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/6.jpg",
+    "color": "#BC4762"
+   },
+   {
+    "number": "12",
+    "title": "responsible consumption and production",
+    "text": "Ensure sustainable consumption and production patterns.",
+    "icon": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/responsible-consumption.svg",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/7.jpg",
+    "color": "#D5A05D"
+   },
+   {
+    "number": "13",
+    "title": "Climate Action",
+    "text": "Take urgent action to combat climate change and its impacts.",
+    "icon": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/climate-action.svg",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/8.jpg",
+    "color": "#495F84"
+   },
+   {
+    "number": "15",
+    "title": "Life On land",
+    "text": "Protect, restore, and promote sustainable use of terrestrial ecosystems, manage forests, combat desertification, halt and reverse land degradation, and halt biodiversity loss.",
+    "icon": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/life-on-land.svg",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/9.jpg",
+    "color": "#80C571"
+   },
+   {
+    "number": "17",
+    "title": "partnerships for the goals",
+    "text": "Strengthen the means of implementation and revitalize global partnerships for sustainable development.",
+    "icon": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/partnerships.svg",
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/10.jpg",
+    "color": "#495F84"
+   }
+  ],
+  "partners": [
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image38-1.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image3-4.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image11-3.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/images-1.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/images.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/663a576ae7ac6ab6d5c72af8_scbfs-black-1-2.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/IFC.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/the-nature-conservancy-logo-png_seeklogo-409536-e1743070963419.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image2.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/images-1.jpeg",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image2-3.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image20-1.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/image_1.jpeg",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/CABI-Logo_Accessible_RGB.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image8-2.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image36.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image7-2.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/IDH.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image29-1.png",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image40.png"
+  ]
+ },
+ "faqs": [
+  {
+   "q": "What is the Sustainable Agriculture Foundation (SAF)?",
+   "a": "SAF is a non-profit organization dedicated to transforming agriculture through sustainable solutions, market-driven innovations, and climate-smart practices to improve the livelihoods of smallholder farmers."
+  },
+  {
+   "q": "What does SAF do?",
+   "a": "We implement projects and programs that promote sustainable agriculture, climate resilience, risk mitigation, improved market access, and rural economic development. Our work is driven by collaboration with public, private, and development partners to ensure long-term impact."
+  },
+  {
+   "q": "Where does SAF operate?",
+   "a": "It is registered in Switzerland as the Sustainable Agriculture Foundations International Association under a federated network, with a focus on Asia and Africa."
+  },
+  {
+   "q": "How can I get involved with SAF?",
+   "a": "You can support SAF by: \nPartnering with us on impactful projects, Donating to support smallholder farmers, Joining our team by exploring career opportunities, Volunteering or engaging in knowledge-sharing initiatives."
+  },
+  {
+   "q": "Why should I donate to SAF?",
+   "a": "Your donation directly supports smallholder farmers by funding innovative agricultural programs, capacity-building efforts, and climate-smart solutions that drive long-term change. We ensure transparency and measurable impact with every contribution."
+  },
+  {
+   "q": "How will my donation be used?",
+   "a": "Donor contributions help fund farmer training, sustainable agriculture initiatives, research and innovation, agri-entrepreneurship building, market linkages, and climate adaptation programs to create lasting impact."
+  },
+  {
+   "q": "How can organizations partner with SAF?",
+   "a": "We welcome collaborations with government agencies, development organizations, research institutions, and private sector partners. To explore partnership opportunities, please contact us through our website and email."
+  },
+  {
+   "q": "How does SAF ensure the effectiveness of its programs?",
+   "a": "We use a comprehensive Monitoring & Evaluation (M&E) framework to track project outcomes, assess impact, and continuously improve our initiatives based on data-driven insights."
+  },
+  {
+   "q": "How can I stay updated on SAF’s work?",
+   "a": "Follow and/or subscribe our social media (LinkedIn, YouTube, Facebook, X) and visit our website for the latest updates, success stories, impact reports etc."
+  }
+ ],
+ "thematic": {
+  "slides": [
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/rice-field-bali_1203691.htmfromViewkeywordpage1position3uuidab64bd56-cd64-4900-b990-34e46b7e832anew_detailtruequeryRiceField-scaled.jpg",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image2-2.jpg",
+   "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/image3-1.jpg"
+  ],
+  "areas": [
+   {
+    "slug": "climate-smart-agriculture",
+    "title": "Climate-Smart Agriculture",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Climate change is humanity’s biggest challenge; agriculture is particularly affected, given its dependency on weather and functioning ecosystems. In addition, while agriculture is greatly impacted by a changing climate, it is also one of the biggest drivers of climate change. Agriculture and land-use change account for roughly 25% of global greenhouse gas (GHG) emissions. There is hence an immediate need both to mitigate the effect of agriculture on global warming and for farming systems to adapt to non-mitigatable climate change. Smallholders in low- and middle-income countries are particularly exposed. Already producing low and erratic yields, and often disconnected from major input and output value chains, financial safety nets and extension services, they are uniquely vulnerable to the risks associated with climate change and the degradation of agricultural ecosystems."
+     },
+     {
+      "type": "p",
+      "text": "In response to this urgent challenge, SAF (formerly SFSA) is including Climate-Smart Resilient Agriculture (CSRA) as a core component of its renewed strategy. This decision highlights the need – and our determination – to help smallholders to deal better with the consequences of climate change."
+     },
+     {
+      "type": "p",
+      "text": "SAF is already 'Climate-Smart' in many ways: For instance, we engage in developing and delivering climate-smart genetics, index-based weather insurance products, tools for precision input use, water-efficient irrigation and energy-efficient mechanization. However, tackling the systemic challenge of climate change requires us to go beyond isolated interventions. We will now build solutions that improve the capacity of farming systems to mitigate and adapt to climate change in more systemic and sustainable ways."
+     },
+     {
+      "type": "p",
+      "text": "The Global Agricultural Technology Evaluator (GATE) is a web-based platform that validates climate-smart agricultural innovations, aiming to develop new markets for innovators and deliver high value for smallholders and local businesses in developing regions. GATE adopts a stage-gate model in validating innovations and ensures transparent governance systems in project management. Its focus is on delivering resilience and adaptive innovations to smallholders to improve their livelihoods in the context of climate change. GATE collaborates with the Evergreen Impact Platform (EIP) in India, smallholder farmers, value-chain actors, and other partners globally to achieve this goal."
+     },
+     {
+      "type": "p",
+      "text": "Recently, GATE has improved its applicability in data collection, transmission, and management efficiencies by over 70% by integrating the SFSA Field Trial App. This app is a robust web and Android mobile application designed for field trial design implementation, data collection, and management."
+     },
+     {
+      "type": "p",
+      "text": "A large number of agricultural innovations in digital tools, mechanization, nursery practices, farming practices, irrigation, and postharvest have been validated and delivered to over 2 million smallholder farmers across Bangladesh, Mali, Nigeria, and Senegal, thanks to the Farmers’ Hubs serving as the delivery channel for GATE-validated innovations."
+     }
+    ],
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/our-work-1.png"
+   },
+   {
+    "slug": "agri-entrepreneurship",
+    "title": "Agri-Entrepreneurship",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Smallholders with small pieces of land and poor agronomic knowledge have been continuing traditional agriculture by heredity. Due to the small basket size of input requirement and discrete production volume they cannot take the attention of large and quality ago business companies and traders. Besides, to get multiple services, they need to reach different service providers (eg. input retailers or nursery owners for seed/seedling, fertilizer, crop protection, etc.; Agri extension officers or fellow farmers for Agri advice, mechanization service providers/sellers for machines; local traders or market for selling produce, etc.) where there is no coherence among the services or service providers."
+     },
+     {
+      "type": "p",
+      "text": "In this context, SAF formerly SFSA has designed an inclusive business model called “Farmers’ Hub” which is a one-stop commercial service platform creating smallholders’ access to quality inputs, Agri machines, markets, finance, and knowledge. It helps increase farm productivity and ensures fair prices."
+     },
+     {
+      "type": "p",
+      "text": "The Hubs are close to farming zones and transport infrastructure, but normally far from formal markets. The Hubs serve 500-1000 farmers each, linking them to 10-20 buyers. These include medium to large traders, processors, and export companies. The Hubs are owned by rural entrepreneurs, agribusiness suppliers, or farmers’ cooperatives. Fees for the services provide a regular flow of income. As well as selling produce, smallholders go to their Hub to access quality seedlings, farm machinery, post-harvest handling equipment, marketing information, and agronomic advice. The overall effect is a rise in farm yields and income. Buyers benefit from product aggregation and reliable supply."
+     },
+     {
+      "type": "p",
+      "text": "Different external and internal studies show that the Hubs are a good vehicle for technology transfer and service delivery to small and marginal farmers in remote regions. Organizing smallholders this way can greatly facilitate the production and collection of quality crops from disadvantaged areas. It also improves compliance with quality standards. This is not only true in Bangladesh. Building on the success there, our team in Senegal launched its own Farmers’ Hubs at the end of 2017. The SAF (formerly SFSA conducted a pilot phase for the Farmers' Hub model in Indonesia, Kenya, Mali, and Nigeria. In March 2018, we have also added a digital platform, the eFarmersHub to support the offer of the program. Besides this, this model is scaling up in different countries in Franchise or Network Manager concepts."
+     },
+     {
+      "type": "p",
+      "text": "Farmers' Hub operators provide various services for fees. They earn 60-80% of their revenue by trading farmers' products, 10-20% from farm inputs sales, and 0-5% for machinery rental and post-harvest handling. Their farmer training and advice is free."
+     }
+    ],
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/our-work-2.png"
+   },
+   {
+    "slug": "insurance-and-risk-mitigation",
+    "title": "Insurance & Risk Mitigation",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Agricultural production and food security have made impressive progress in South and South-East Asia over recent decades. The improvements have played a key role in fueling economic growth. However, climate change and related erratic weather events threaten farmers’ livelihoods, as do pests and diseases.  Poor harvests can prevent farmers from repaying their loans. They are then naturally unwilling to access credit or use modern inputs in the next season. Yields and income, therefore, typically fall again."
+     },
+     {
+      "type": "p",
+      "text": "In OECD countries, most farmers benefit from crop insurance or the equivalent in price supports and guarantees. By contrast, farmers in middle- and low-income countries, do not have access to such risk mitigation services. Most of these farmers are smallholders."
+     },
+     {
+      "type": "p",
+      "text": "Agricultural insurance is a valuable financial instrument for smallholder farmers. It increases their resilience by avoiding or limiting potentially devastating financial losses. This prevents them from falling into poverty. Insurance also eases access to finance and increases smallholders’ productivity. They can confidently invest in their farms and adopt new technologies that enable economic prosperity and eventual graduation from poverty."
+     },
+     {
+      "type": "p",
+      "text": "SAF (formerly SFSA) has been working on agricultural insurance since 2009. We started by developing innovative and affordable insurance tailored to smallholders in East Africa. In 2014, we created an independent social enterprise called Africa Climate Risk Enterprise (ACRE Africa) . So far, ACRE has operations in three countries, an innovative range of micro-insurance products and over 1.7 million farmers insured."
+     },
+     {
+      "type": "p",
+      "text": "Under the component insurance & risk mitigation, SAF is now using its experience to bring smart risk-mitigation strategies to farmers elsewhere. With tailored micro-insurance products, farmers can confidently invest in quality inputs, get access to credit and increase their productivity."
+     },
+     {
+      "type": "p",
+      "text": "The insurance program operates as an intermediary, not an insurance company. We build a bridge between demand and supply in the agriculture insurance market and align the various organizations involved. Our stakeholders include farmers, cooperatives, the public sector, input suppliers, local insurers and international reinsurers, microfinance institutions, NGOs, and mobile network operators. We monitor and assess risk and develop insurance products specifically for smallholders. These products typically cover a variety of crops against weather risks like drought, storms, flooding, and erratic rains. Other examples include yield cover."
+     },
+     {
+      "type": "p",
+      "text": "We offer a range of services such as technical product design, stakeholder coordination, and business development. That combination is usually unique in agricultural insurance value chains. SFSA’s AIS team helps build the capacity of local insurance companies to add agricultural insurance products to their portfolios. We partner with agricultural organizations to tailor and implement the best-suited products."
+     }
+    ],
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/our-work-3.png"
+   },
+   {
+    "slug": "food-nutrition",
+    "title": "Food & Nutrition",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "SAF adopts a holistic food systems approach to address urban food security, nutrition, and sustainable agriculture, focusing on two secondary cities each in Bangladesh, Kenya, and Rwanda. Our work emphasizes increasing the availability and demand for nutritious foods produced through agroecological practices, fostering nutrition-sensitive value chains, and strengthening governance and local capacity."
+     },
+     {
+      "type": "p",
+      "text": "Key initiatives include creating food systems platforms to bring together stakeholders from governance, civil society, and the private sector for collaborative decision-making. SAF also strengthens farmers' hubs and value chains to ensure nutritious food is accessible, affordable, and sustainable. Through social behavior change communication, we promote nutritional literacy and healthier consumption behaviors."
+     },
+     {
+      "type": "p",
+      "text": "By monitoring urban food systems and scaling successful practices, SAF contributes to inclusive, resilient urban food systems that enhance health, sustainability, and livelihoods while addressing the broader challenges of climate and urbanization."
+     }
+    ],
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/Food-and-Nurtrition-.jpg"
+   },
+   {
+    "slug": "carbon-credit",
+    "title": "Carbon Credit",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "We have carbon credit programs in Africa and Asia. Man-made greenhouse gas emissions stimulate climate change. This threatens the livelihoods of African smallholders – already the world’s most vulnerable farmers. Soil degradation also continues in Sub-Saharan Africa, further aggravating food insecurity. Tackling climate change and soil degradation requires a reduction in atmospheric carbon dioxide. Sustainable farming practices can sequester carbon and improve soil health at the same time. Crop rotations, reduced tillage, green manure, and agroforestry all increase carbon sequestration in the soil and/or perennial vegetation. Longer-term, they can also increase farm revenue. However, smallholders have not yet widely adopted such practices. One major reason is their need for an immediate return on investment. The challenge is, therefore, to bridge the gap until farmers begin to benefit financially."
+     },
+     {
+      "type": "p",
+      "text": "Payments for ecosystem services can encourage them to adopt more sustainable practices. Our approach is to use carbon credits as an additional source of income. Therefore we have long been engaged in projects with the World Bank`s BioCarbon Fund in Zambia and Kenya. The Fund supports sustainable land use, forestry, and conservation programs in developing countries."
+     },
+     {
+      "type": "p",
+      "text": "In Asia, SAF focuses on the Barind Tract in Bangladesh, addressing challenges like water scarcity, soil erosion, and nutrient depletion. Through the Carbon Credit Income for Climate-Smart Technology Adaptation (CCICTA) program, SAF would like to link approximately 8,000 farmers—90% of whom will be the mango growers—to the carbon credit market. This effort would contribute to the climate mitigation by reducing GHG emission, increase tree plantation, increase farmers’ income, and contribute to the SDG. It is expected to generate annual average GHG emission reductions or removals of 54,651 tCO2e and total GHG emission reductions of 1,093,014 tCO2eq over 20 years."
+     }
+    ],
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/our-work-5.png"
+   },
+   {
+    "slug": "seed-systems",
+    "title": "Seed Systems",
+    "blocks": [
+     {
+      "type": "p",
+      "text": "Smallholders have limited access to quality seeds of improved varieties. Seed is the cornerstone of any productivity gains at the farm gate. Despite all the effort and investment made in breeding by the public sector, many smallholder farmers in Africa and Asia still plant low-quality seeds of the same varieties used by previous generations."
+     },
+     {
+      "type": "p",
+      "text": "Our seed program, called ' Seeds2B' (Seeds-to-Business), was launched in 2012 by SFSA with the goal of helping smallholder farmers improve their access to good quality seeds of the varieties they need. To date, the program is active in Africa and Asia by implementing several projects we co-finance with other donors on a wide range of crops (cereals, legumes, tubers, vegetables). Seeds2B follows a market-oriented approach, and its key features are catalyzing public-private partnerships along the seed and grain value chains, building the capacity of key seed stakeholders, identifying bottlenecks and solutions, and improving the policy environment."
+     }
+    ],
+    "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/our-work-6.png"
+   }
+  ]
+ },
+ "members": [
+  {
+   "name": "Syeda Hafsa Khan Ema",
+   "slug": "syeda-hafsa-khan-ema",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/09/dsdsd.jpg",
+   "bio": "Syeda Hafsa Khan Ema is currently serving as Assistant Manager – M&E and Communications, and Diversity and Inclusion Champion at the Sustainable Agriculture Foundation Bangladesh. Previously, she worked as a Communication Specialist with the Nutrition in City Ecosystems (NICE) Project, Bangladesh. With over four years of professional experience spanning both the corporate and development sectors, […]"
+  },
+  {
+   "name": "Magolo Stephen Okeyo",
+   "slug": "stephen-okeyo",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/06/Magolo-Stephen-Okeyo.jpg",
+   "bio": "Magolo Stephen Okeyo is a Manager – Monitoring, Evaluation, Learning & Communications with 7 years of experience designing and implementing M&E frameworks, tracking program performance, and providing data-driven insights. Adept at quantitative and qualitative research methods, impact assessment, and reporting. Passionate about communications."
+  },
+  {
+   "name": "Md. Farhad Zamil",
+   "slug": "md-farhad-zamil",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Md-farhad-Zamil-e1743068791373.png",
+   "bio": "Farhad Zamil is the founding Executive Director of Sustainable Agriculture Foundation Bangladesh (SAF Bangladesh), prior served as the inaugural Country Director of Syngenta Foundation for Sustainable Agriculture (SFSA) Bangladesh since 2011. Farhad has over 24 years of working experience with leading international development organizations like BRAC, CARE, iDE, AFE, and UN agencies like FAO and […]"
+  },
+  {
+   "name": "Dr. Khaleda Islam",
+   "slug": "dr-khaleda-islam",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Dr-Khaleda-Islam-e1743068921520.png",
+   "bio": "Dr. Khaleda Islam ​is a distinguished Professor at the Institute of Nutrition and Food Sciences, University of Dhaka, with over two decades of academic and research leadership. Holding a Ph.D. in Human Nutrition, a postgraduate diploma in Public Health Nutrition from Wageningen University (Netherlands), and an MBBS degree from Dhaka Medical College, she specializes in […]"
+  },
+  {
+   "name": "Abu Noman Faruq Ahmmed",
+   "slug": "professor-abu-noman-faruq-ahmmed",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Professor-Abu-Noman-Faruq-Ahmmed.png",
+   "bio": "Professor Abu Noman Faruq Ahmmed ​is a enthusiastic plant pathologist and Ex-Chairman of the Dept. of Plant Pathology, Sher-e-Bangla Agricultural University, Dhaka, Bangladesh. He is a national expert in many areas of agriculture including GAP, IPM, food safety, SPS (sanitary & phytosanitary) and urban agriculture. Moreover, he has good experience in quarantine requirements, pest risk […]"
+  },
+  {
+   "name": "Ashraful Alam",
+   "slug": "ashraful-alam-pradhan-3",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Ashraful-Alam-Pradhan.png",
+   "bio": "Muhammad Ashraful Alam Pradhan exemplifies effective leadership and a deep commitment to transforming smallholder agriculture. His active involvement in various initiatives focuses on promoting sustainable development practices and enhancing market systems within the agricultural sector. With over 18 years of experience, he advocates for empowering farming communities through technology, innovation, and collaboration, ensuring that development […]"
+  },
+  {
+   "name": "Yuan Zhou",
+   "slug": "yuan-zhou",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Yuan-Zhou-e1743069115109.png",
+   "bio": "Yuan Zhou leads the Foundation’s policy research and advocacy platform. She advises SFSA, our partners and governments on policy development related to agricultural subsidies, regional agricultural economic integration, seed policy and regulation, food safety standards and traceability, agricultural mechanization, agricultural insurance, technology innovation, and sustainability issues. Previously, Yuan worked as an economist at the Swiss […]"
+  },
+  {
+   "name": "Olga Speckhardt",
+   "slug": "olga-speckhardt-2",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Olga-Speckhardt-300-x-220-px.png",
+   "bio": "Olga Speckhardt has many years of experience in international reinsurance and insurance. She holds a degree in Law and has a solid background in underwriting. She was the former Head of Global Insurance Solutions at Syngenta Foundation for Sustainable Agriculture. Before joining the Foundation in 2012, she managed the reinsurance liability portfolio at Transatlantic Re, having previously led Swiss […]"
+  },
+  {
+   "name": "Robert Berlin",
+   "slug": "robert-berlin-3",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Robert-Berlin.png",
+   "bio": "Robert Berlin has many years of experience in sustainable agriculture and market development. He was the former Head of Agriservices and Country Programs at Syngenta Foundation for Sustainable Agriculture. Before joining the Foundation, he was a senior program officer in the Income and Food Security Team at the non-governmental organization Intercooperation in Bern, Switzerland. He supported and […]"
+  },
+  {
+   "name": "Dr M A Sattar Mandal",
+   "slug": "dr-m-a-sattar-mandal",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Dr-M-A-Sattar-Mandal-e1743069010957.png",
+   "bio": "Professor Mandal, an agricultural economist, has been involved in teaching, research and policy planning in agriculture and rural development for over four decades. Professor Mandal had his bachelor and masters in agricultural economics from BAU in 1973 and 1974, respectively. He did his PhD from the University of London in 1979 and post-doc studies from the University […]"
+  },
+  {
+   "name": "Mandla Nkomo",
+   "slug": "mandla-nkomo",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/Mandla-Nkomo.jpg",
+   "bio": "Mandla Nkomo has a rich, twenty-five-year career in the African agri-food sector. He currently serves as the CEO of Partners in Food Solutions. Previously he served as chief growth officer for CGIAR’s Excellence in Agronomy Initiative.   Mandla was born in Zimbabwe but has spent most of his life moving between Zimbabwe and South Africa. After […]"
+  },
+  {
+   "name": "Anne Mbaabu",
+   "slug": "anne-mbaabu",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/Frame-2147223447.png",
+   "bio": "Anne is a seasoned professional with over 40 years of experience in international agricultural development and corporate agribusiness management. Her expertise includes sectoral and country program design, fundraising, and resource allocation. She excels in taking a solution-based approach to meet project requirements and has a strong track record of building relationships with diverse stakeholders. Anne […]"
+  },
+  {
+   "name": "Lucy Kioko",
+   "slug": "lucy-kioko-2",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/Frame-11-7.png",
+   "bio": "Lucy, an Agricultural Systems expert with 25+ years’ experience, in smallholder market and food system development, and structured commodity trading. She holds extensive organisational leadership experience, program development and implementation within INGOs and the private sector in Eastern and Southern Africa"
+  },
+  {
+   "name": "Simon Winter",
+   "slug": "simon-winter",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/directors-avatar.png",
+   "bio": "Simon Winter has been Executive Director of the Syngenta Foundation for Sustainable Agriculture (SFSA) since 2017 and continues in this role following its rebranding as Sustainable Agriculture Foundation. Before joining SFSA, Simon served as Senior Vice President at TechnoServe, where he also led regional operations in sub-Saharan Africa. Previously, he was a management consultant with […]"
+  },
+  {
+   "name": "Mahbub Rahman",
+   "slug": "mahbub-rahman",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Mahbub-Rahman.png",
+   "bio": "Mahbub Rahman is an experienced agricultural researcher and development professional with a strong background in the farming industry. He has expertise in agricultural production, agribusiness, research, marketing, and agricultural chemicals. With extensive experience in leading research and development initiatives, he has contributed to advancements in sustainable agriculture and agribusiness strategies. Mahbub holds a Master of […]"
+  },
+  {
+   "name": "Md. Adam Ali",
+   "slug": "md-adam-ali",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Md.-Adam-Ali.png",
+   "bio": "Adam Ali has over 40 years of experience in the agrochemical industry, including 34 years with the Swiss multinational giants CIBA-GEIGY, Novartis, and Syngenta, where he held key leadership roles as Head of Sales, Head of Customer Marketing, and Head of Training. From November 2018 to December 2021, he worked as a consultant for Auto […]"
+  },
+  {
+   "name": "Asif Kibria",
+   "slug": "asif-kibria",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Asif-Kibria-1.png",
+   "bio": "Asif Kibria brings 32 years of result-driven, global experience in corporate business management, with a specialization in supply chain management. Over his 17 years in leadership roles across industries such as FMCG, Media, and Agriculture, he has developed deep expertise in supply chain strategy, operational excellence, and sustainable improvements. Asif has successfully led teams of […]"
+  },
+  {
+   "name": "Md. Moshiur Rahman",
+   "slug": "md-moshiur-rahman",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Md.-Moshiur-Rahman.png",
+   "bio": "Muhammed Moshiur Rahman is a seasoned Chartered Accountant with over 24 years of leadership experience in financial management, corporate governance, and strategy. He spent 16 years at Syngenta Bangladesh Ltd., a leading multinational agribusiness, where he played a key role in financial leadership and governance. As Finance Director & Company Secretary, he led financial operations, […]"
+  },
+  {
+   "name": "Sharmin Bulbul",
+   "slug": "sharmin-bulbul",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Sharmin-Bulbul.png",
+   "bio": "Sharmin Bulbul is an experienced professional with over 13 years of expertise in project management, monitoring & evaluation (M&E), and communication across a variety of internationally funded projects. She has worked with several key donors’ projects, including USAID, SDC, ISF, UNOPS, IUCN, USFWS, and ZSL. Sharmin has extensive experience leading M&E and project management roles […]"
+  },
+  {
+   "name": "Md. Aminul Moven",
+   "slug": "md-aminul-moven",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/03/Md.-Aminul-Moven.png",
+   "bio": "Aminul Moven is a visionary leader who seamlessly combines strategic foresight with actionable impact to drive sustainable agriculture and innovative solutions. With over 24 years of experience as an agricultural economist, Moven has dedicated his career to advancing agricultural development, enhancing climate change resilience, and strengthening market systems. Moven’s expertise lies in transforming smallholder farming […]"
+  },
+  {
+   "name": "Md. Abdur Rouf",
+   "slug": "md-abdur-rouf",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/Rouf_photo-Photoroom.png",
+   "bio": "Currently, as Director of Program Development for Sustainable Agriculture Foundation Bangladesh (SAF Bangladesh), he dedicates his time to global initiatives in Asia and Africa. Passionate about crafting actionable strategies to address climate change challenges and drive positive ecosystem change, Rouf exemplifies high standards, rationality, and professionalism in his work. Abdur Rouf, a seasoned development practitioner […]"
+  },
+  {
+   "name": "Krishno Gopal Sen",
+   "slug": "krishno-gopal-sen",
+   "image": "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/WhatsApp-Image-2026-02-24-at-14.09.46-Resized.jpg",
+   "bio": "Krishno Sen is a Finance Management professional with 20 years of experience working with international non-governmental organizations. He currently serves as the Director of Finance and Administration at the Sustainable Agriculture Foundation Bangladesh. Previously, he held a leadership role at SFSA Bangladesh since 2011, overseeing Finance and Administration for both Bangladesh and the regional operations […]"
+  }
+ ]
+}
