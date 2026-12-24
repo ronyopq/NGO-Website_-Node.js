@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Poppins } from "next/font/google";
 import type { ReactNode } from "react";
 import { AosInit } from "@/components/aos-init";
 import "./globals.css";
 
-const poppins = localFont({
+const poppins = Poppins({
   variable: "--font-poppins-face",
   display: "swap",
-  src: [
-    { path: "../fonts/poppins-400.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/poppins-400-italic.woff2", weight: "400", style: "italic" },
-    { path: "../fonts/poppins-500.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/poppins-600.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/poppins-700.woff2", weight: "700", style: "normal" },
-  ],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {

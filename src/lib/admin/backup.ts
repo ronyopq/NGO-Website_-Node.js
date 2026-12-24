@@ -24,7 +24,7 @@ function safeName(name: string): string {
 
 export function resolveBackupFile(fileName: string): string | null {
   const dir = ensureDir();
-  const resolved = path.resolve(dir, safeName(fileName));
+  const resolved = path.resolve(/*turbopackIgnore: true*/ dir, safeName(fileName));
   if (!resolved.startsWith(path.resolve(dir) + path.sep)) return null;
   if (!fs.existsSync(resolved)) return null;
   return resolved;
