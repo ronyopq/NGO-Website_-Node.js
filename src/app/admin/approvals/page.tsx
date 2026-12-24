@@ -10,6 +10,7 @@ import { ConfirmButton, SubmitButton } from "@/components/admin/confirm-button";
 import { Alert, Badge, Card, PageHeader, Stat, Table, Td, btnPrimary, dt, inputClass } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Approvals" };
 
 export default async function ApprovalsPage() {
   const viewer = await requirePerm("approvals", "view");

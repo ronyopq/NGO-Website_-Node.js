@@ -116,7 +116,7 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
   const { ip, userAgent } = await requestMeta();
   await db.update(adminUsers).set({ lastLoginIp: ip }).where(eq(adminUsers.id, user.id));
   void userAgent;
-  await createSession(user.id);
+  await createSession(user.id, formData.get("remember") === "1");
   await audit({ user: { id: user.id, username: user.username }, action: "login.success", module: "security" });
 
   const prefs = await db.select().from(userPrefs).where(eq(userPrefs.userId, user.id)).limit(1);
@@ -1027,4 +1027,78 @@ export async function requireSuperOnly(): Promise<void> {
   if ("error" in guard) return;
   if (guard.roleSlug !== "super-administrator") return;
   void DEFAULT_ROLES;
+}
+
+/* ==================================================== WordPress-style dashboard */
+
+/**
+ * "Screen Options" → tick which dashboard boxes are shown.
+ *
+ * Deliberately writes only the `widgets` column: reusing savePreferencesAction
+ * here would reset theme, language, timezone and date format to their defaults.
+ */
+export async function saveDashboardWidgetsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const guard = await actionGuard("dashboard", "view");
+  if ("error" in guard) return fail(guard.error);
+  const widgets = formData.getAll("widgets").map(String).slice(0, 20);
+  const existing = await db.select().from(userPrefs).where(eq(userPrefs.userId, guard.id)).limit(1);
+  if (existing[0]) {
+    await db.update(userPrefs).set({ widgets, updatedAt: new Date() }).where(eq(userPrefs.userId, guard.id));
+  } else {
+    await db.insert(userPrefs).values({ userId: guard.id, widgets, updatedAt: new Date() });
+  }
+  return ok({}, "Screen options saved.", ["/admin"]);
+}
+
+/** The dashboard "Quick Draft" box — saves the post as a draft for review. */
+export async function quickDraftAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const guard = await actionGuard("content", "create");
+  if ("error" in guard) return fail(guard.error);
+  const title = str(formData.get("title"), 220);
+  const body = str(formData.get("body"), 40000);
+  if (!title && !body) return fail("Enter a title or some content for the draft.");
+  try {
+    const created = await db
+      .insert(stories)
+      .values({
+        title: title || "Untitled draft",
+        slug: slugify(title || "draft").slice(0, 150) + "-" + Date.now().toString(36),
+        excerpt: "",
+        body,
+        category: str(formData.get("category"), 80) || "Blog",
+        country: str(formData.get("country"), 80) || "Global",
+        imageUrl: "https://dashboard.susagfoundation.org/wp-content/uploads/2025/02/who-we-are-scaled.jpg",
+        author: guard.fullName,
+        featured: false,
+        published: false,
+      })
+      .returning();
+    const id = created[0]?.id ?? null;
+    if (id) await submitForApproval({ entityType: "story", entityId: id, title: title || "Untitled draft", user: { id: guard.id, username: guard.username } });
+    await audit({ user: guard, action: "post.drafted", module: "content", recordId: id, meta: { title } });
+  } catch (error) {
+    return fail(error instanceof Error ? error.message.slice(0, 200) : "Could not save the draft.");
+  }
+  return ok({}, "Draft saved. It is waiting for review under Content → All Posts.", ["/admin", "/admin/content"]);
+}
+
+/** WordPress-style "Bulk actions" on the Posts list table. */
+export async function bulkStoriesAction(formData: FormData): Promise<void> {
+  const guard = await actionGuard("content", "edit");
+  if ("error" in guard) return;
+  const ids = formData.getAll("selected").map((v) => Number(v)).filter((n) => Number.isFinite(n));
+  const action = str(formData.get("bulkAction"), 30);
+  if (ids.length === 0 || !action) return;
+  for (const id of ids) {
+    if (action === "publish") {
+      if (await canPublish(guard)) await db.update(stories).set({ published: true, publishedAt: new Date() }).where(eq(stories.id, id));
+    } else if (action === "unpublish") {
+      await db.update(stories).set({ published: false }).where(eq(stories.id, id));
+    } else if (action === "delete") {
+      if (canDelete(guard)) await db.delete(stories).where(eq(stories.id, id));
+    }
+  }
+  await audit({ user: guard, action: `post.bulk_${action}`, module: "content", recordId: ids.join(","), meta: { count: ids.length } });
+  revalidatePath("/admin/content");
+  revalidatePath("/blogs-and-articles");
 }

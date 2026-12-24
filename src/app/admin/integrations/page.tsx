@@ -8,6 +8,7 @@ import { ConfirmButton, SubmitButton } from "@/components/admin/confirm-button";
 import { Alert, Badge, Card, Field, PageHeader, inputClass, dt } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Integrations" };
 
 export default async function IntegrationsPage() {
   await requirePerm("integrations", "view");

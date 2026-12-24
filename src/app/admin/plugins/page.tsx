@@ -3,6 +3,7 @@ import { requirePerm } from "@/lib/admin/auth";
 import { Alert, Badge, Card, PageHeader, Table, Td } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Plugins & Modules" };
 
 const MODULE_MAP: { name: string; role: string; href: string; enabled: boolean }[] = [
   { name: "Role-Based Access Control", role: "Permission matrix, action guards, role builder", href: "/admin/roles", enabled: true },

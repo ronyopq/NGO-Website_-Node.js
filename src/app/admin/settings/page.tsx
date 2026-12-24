@@ -7,6 +7,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Alert, Card, Field, PageHeader, Tabs, btnGhost, inputClass } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Settings" };
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const viewer = await requirePerm("settings", "view");

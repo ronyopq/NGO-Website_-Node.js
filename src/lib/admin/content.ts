@@ -41,15 +41,34 @@ export async function listContent(query: ContentQuery): Promise<{ rows: ContentI
   return { rows, total, page, perPage, pages: Math.max(1, Math.ceil(total / perPage)) };
 }
 
-export async function listStories(search?: string, page = 1, perPage = 20) {
-  const term = search ? `%${search}%` : null;
-  const where = term ? or(ilike(stories.title, term), ilike(stories.excerpt, term)) : undefined;
+export async function listStories(search?: string, page = 1, perPage = 20, status?: string) {
+  const filters: SQL[] = [];
+  if (search) {
+    const term = `%${search}%`;
+    const match = or(ilike(stories.title, term), ilike(stories.excerpt, term));
+    if (match) filters.push(match);
+  }
+  if (status === "published") filters.push(eq(stories.published, true));
+  else if (status === "draft") filters.push(eq(stories.published, false));
+  const where = filters.length > 0 ? and(...filters) : undefined;
   const [rows, totals] = await Promise.all([
     db.select().from(stories).where(where).orderBy(desc(stories.publishedAt)).limit(perPage).offset((page - 1) * perPage),
     db.select({ count: sql<number>`count(*)::int` }).from(stories).where(where),
   ]);
   const total = totals[0]?.count ?? 0;
   return { rows, total, page, perPage, pages: Math.max(1, Math.ceil(total / perPage)) };
+}
+
+/** Counts behind the WordPress "All (12) | Published (10) | Draft (2)" filter links. */
+export async function storyStatusCounts(): Promise<{ all: number; published: number; draft: number }> {
+  const rows = await db.execute<{ all: number; published: number; draft: number }>(sql`
+    select
+      (select count(*) from stories)::int as all,
+      (select count(*) from stories where published = true)::int as published,
+      (select count(*) from stories where published = false)::int as draft
+  `);
+  const row = rows.rows[0];
+  return { all: Number(row?.all ?? 0), published: Number(row?.published ?? 0), draft: Number(row?.draft ?? 0) };
 }
 
 export async function saveRevision(input: {

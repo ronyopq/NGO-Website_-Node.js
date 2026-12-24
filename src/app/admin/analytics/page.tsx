@@ -4,6 +4,7 @@ import { getAnalyticsSummary } from "@/lib/admin/analytics";
 import { Card, PageHeader, Stat, Table, Tabs, Td, btnGhost } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Analytics" };
 
 function Bars({ data, max }: { data: { label: string; value: number }[]; max?: number }) {
   const peak = max ?? Math.max(1, ...data.map((d) => d.value));

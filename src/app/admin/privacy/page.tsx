@@ -9,6 +9,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Alert, Card, Field, PageHeader, Table, Td, btnGhost, dt, inputClass } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Privacy & Data" };
 
 export default async function PrivacyPage() {
   const viewer = await requirePerm("privacy", "view");
