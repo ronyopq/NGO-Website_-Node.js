@@ -43,6 +43,9 @@ export async function listContent(query: ContentQuery): Promise<{ rows: ContentI
 
 export async function listStories(search?: string, page = 1, perPage = 20, status?: string) {
   const filters: SQL[] = [];
+  // Trashed posts live behind their own filter, like WordPress.
+  if (status === "trash") filters.push(sql`${stories.deletedAt} is not null`);
+  else filters.push(isNull(stories.deletedAt));
   if (search) {
     const term = `%${search}%`;
     const match = or(ilike(stories.title, term), ilike(stories.excerpt, term));
@@ -60,15 +63,21 @@ export async function listStories(search?: string, page = 1, perPage = 20, statu
 }
 
 /** Counts behind the WordPress "All (12) | Published (10) | Draft (2)" filter links. */
-export async function storyStatusCounts(): Promise<{ all: number; published: number; draft: number }> {
-  const rows = await db.execute<{ all: number; published: number; draft: number }>(sql`
+export async function storyStatusCounts(): Promise<{ all: number; published: number; draft: number; trash: number }> {
+  const rows = await db.execute<{ all: number; published: number; draft: number; trash: number }>(sql`
     select
-      (select count(*) from stories)::int as all,
-      (select count(*) from stories where published = true)::int as published,
-      (select count(*) from stories where published = false)::int as draft
+      (select count(*) from stories where deleted_at is null)::int as all,
+      (select count(*) from stories where published = true and deleted_at is null)::int as published,
+      (select count(*) from stories where published = false and deleted_at is null)::int as draft,
+      (select count(*) from stories where deleted_at is not null)::int as trash
   `);
   const row = rows.rows[0];
-  return { all: Number(row?.all ?? 0), published: Number(row?.published ?? 0), draft: Number(row?.draft ?? 0) };
+  return {
+    all: Number(row?.all ?? 0),
+    published: Number(row?.published ?? 0),
+    draft: Number(row?.draft ?? 0),
+    trash: Number(row?.trash ?? 0),
+  };
 }
 
 export async function saveRevision(input: {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/forms";
-import { CtaBand, PageBanner, SectionTitle } from "@/components/ui";
+import { SectionTitle } from "@/components/ui";
+import { CtaBand, PageBanner } from "@/components/site-blocks";
 import { getSnapshot } from "@/lib/snapshots";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default function ContactPage() {
       {snapshot ? (
         <div dangerouslySetInnerHTML={{ __html: snapshot.html }} />
       ) : (
-        <PageBanner title="Contact Us" crumbs={[{ label: "contact us" }]} />
+        <PageBanner title="Contact Us" path="/contact-us" crumbs={[{ label: "contact us" }]} />
       )}
 
       <section className="py-[50px] md:py-[100px]">

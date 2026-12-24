@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 
 /**
  * WordPress admin component kit.
@@ -156,6 +156,29 @@ export function Field({ label, children, hint, className = "" }: { label: string
  * List table (WordPress .wp-list-table widefat striped)
  * ------------------------------------------------------------------ */
 
+/**
+ * Stamps `data-colname` on every cell so the mobile stylesheet can turn each
+ * row into a labelled card. Done here, once, instead of in 22 screens.
+ */
+function labelRows(rows: ReactNode, head: string[]): ReactNode {
+  return Children.map(rows, (row) => {
+    if (!isValidElement(row)) return row;
+    const rowElement = row as ReactElement<{ children?: ReactNode }>;
+    // The callers pass plain <tr> elements; anything else is left alone.
+    if (rowElement.type !== "tr") return rowElement;
+    const cells = Children.map(rowElement.props.children, (cell, index) => {
+      if (!isValidElement(cell)) return cell;
+      const cellElement = cell as ReactElement<{ colName?: string; "data-colname"?: string; children?: ReactNode }>;
+      const name = head[index];
+      if (!name) return cellElement;
+      if (cellElement.type === Td) return cloneElement(cellElement, { colName: cellElement.props.colName ?? name });
+      // A raw <td> passed straight into <Table>.
+      return cloneElement(cellElement, { "data-colname": cellElement.props["data-colname"] ?? name });
+    });
+    return cloneElement(rowElement, { children: cells });
+  });
+}
+
 export function Table({ head, children, empty }: { head: string[]; children: ReactNode; empty?: boolean }) {
   const columns = head.length || 1;
   return (
@@ -178,7 +201,7 @@ export function Table({ head, children, empty }: { head: string[]; children: Rea
               </td>
             </tr>
           ) : (
-            children
+            labelRows(children, head)
           )}
         </tbody>
         {empty ? null : (
@@ -197,8 +220,21 @@ export function Table({ head, children, empty }: { head: string[]; children: Rea
   );
 }
 
-export function Td({ children, className = "" }: { children?: ReactNode; className?: string }) {
-  return <td className={className}>{children}</td>;
+export function Td({
+  children,
+  className = "",
+  colName,
+}: {
+  children?: ReactNode;
+  className?: string;
+  /** Column heading, used by the mobile card layout. Filled in by <Table>. */
+  colName?: string;
+}) {
+  return (
+    <td className={className} data-colname={colName}>
+      {children}
+    </td>
+  );
 }
 
 /* ------------------------------------------------------------------ *

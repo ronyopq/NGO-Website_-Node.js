@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DonationForm } from "@/components/forms";
-import { ButtonLink, PageBanner, SectionTitle } from "@/components/ui";
+import { ButtonLink, SectionTitle } from "@/components/ui";
+import { PageBanner } from "@/components/site-blocks";
 import { faqs, home, thematic } from "@/content/ref";
 import { MEDIA } from "@/lib/img";
 
@@ -15,7 +16,7 @@ export default function DonationPage() {
 
   return (
     <>
-      <PageBanner title="Donation" image={`${MEDIA}/2025/02/donors-and-partners.jpg`} crumbs={[{ label: "donation" }]} />
+      <PageBanner title="Donation" path="/donation" image={`${MEDIA}/2025/02/donors-and-partners.jpg`} crumbs={[{ label: "donation" }]} />
 
       <section className="bg-surface py-[50px] md:py-[100px]">
         <div className="site-container">

@@ -8,7 +8,6 @@ import { can, CONTENT_TYPES, type ContentTypeKey } from "@/lib/admin/rbac";
 import { listContent, listStories, storyStatusCounts } from "@/lib/admin/content";
 import {
   bulkContentAction,
-  bulkStoriesAction,
   deleteMessageAction,
   markMessageHandledAction,
   saveContentItemAction,
@@ -16,7 +15,9 @@ import {
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Alert, Badge, Card, Field, Pagination, Table, Tabs, Td, dt, inputClass } from "@/components/admin/kit";
-import { DeletePostButton, SelectAllCheckbox } from "@/components/admin/wp/list-table";
+import { SelectAllCheckbox } from "@/components/admin/wp/list-table";
+import { PostRowActions } from "@/components/admin/wp/post-row-actions";
+import { bulkPostsAction, emptyTrashAction, restoreRevisionAction } from "@/app/admin/site-actions";
 import { PostEditorForm, type EditorPost } from "@/components/admin/wp/post-editor";
 
 export const dynamic = "force-dynamic";
@@ -56,7 +57,7 @@ export default async function ContentPage({
 
   const structured = type ? await listContent({ type, search: params.q, page, status }) : null;
   const storyList = tab === "posts" ? await listStories(params.q, page, 20, status) : null;
-  const storyCounts = tab === "posts" ? await storyStatusCounts() : { all: 0, published: 0, draft: 0 };
+  const storyCounts = tab === "posts" ? await storyStatusCounts() : { all: 0, published: 0, draft: 0, trash: 0 };
   const enquiryRows = tab === "messages" ? await db.select().from(messages).orderBy(desc(messages.createdAt)).limit(50) : [];
   const revisionRows = editId ? await db.select().from(revisions).where(eq(revisions.entityId, editId)).orderBy(desc(revisions.createdAt)).limit(5) : [];
 
@@ -148,12 +149,22 @@ export default async function ContentPage({
               <h2 className="hndle">Revisions</h2>
             </div>
             <div className="inside">
-              <Table head={["When", "User", "Note"]} empty={revisionRows.length === 0}>
+              <Table head={["When", "User", "Note", "Action"]} empty={revisionRows.length === 0}>
                 {revisionRows.map((rev) => (
                   <tr key={rev.id}>
                     <Td>{dt(rev.createdAt)}</Td>
                     <Td>{rev.username}</Td>
                     <Td>{rev.note ?? "—"}</Td>
+                    <Td>
+                      {canEdit ? (
+                        <ConfirmButton message="Restore this version? The current text will be replaced." className="button button-small" formAction={restoreRevisionAction}>
+                          Restore
+                          <input type="hidden" name="id" value={rev.id} />
+                        </ConfirmButton>
+                      ) : (
+                        "—"
+                      )}
+                    </Td>
                   </tr>
                 ))}
               </Table>
@@ -197,6 +208,7 @@ export default async function ContentPage({
             {statusLink("all", "All", storyCounts.all)}
             {statusLink("published", "Published", storyCounts.published)}
             {statusLink("draft", "Draft", storyCounts.draft)}
+            {canDelete ? statusLink("trash", "Trash", storyCounts.trash) : null}
           </ul>
 
           <form method="get" className="search-box">
@@ -210,7 +222,7 @@ export default async function ContentPage({
           </form>
         </div>
 
-        <form action={bulkStoriesAction}>
+        <form action={bulkPostsAction}>
           <div className="tablenav top">
             <div className="actions">
               <label htmlFor="bulk-action-selector-top" className="wp-screen-reader-text">
@@ -218,9 +230,19 @@ export default async function ContentPage({
               </label>
               <select id="bulk-action-selector-top" name="bulkAction" defaultValue="">
                 <option value="">Bulk actions</option>
-                {canPublish ? <option value="publish">Publish</option> : null}
-                {canPublish ? <option value="unpublish">Switch to draft</option> : null}
-                {canDelete ? <option value="delete">Delete permanently</option> : null}
+                {status === "trash" ? (
+                  <>
+                    <option value="restore">Restore</option>
+                    {canDelete ? <option value="delete">Delete permanently</option> : null}
+                  </>
+                ) : (
+                  <>
+                    {canPublish ? <option value="publish">Publish</option> : null}
+                    {canEdit ? <option value="draft">Switch to draft</option> : null}
+                    {canCreate ? <option value="duplicate">Duplicate</option> : null}
+                    {canDelete ? <option value="trash">Move to Trash</option> : null}
+                  </>
+                )}
               </select>
               <button type="submit" className="button" disabled={!canEdit}>
                 Apply
@@ -228,6 +250,19 @@ export default async function ContentPage({
             </div>
             <span className="displaying-num">
               {storyList.total} item{storyList.total === 1 ? "" : "s"}
+              {status === "trash" && storyList.total > 0 && canDelete ? (
+                <>
+                  {" · "}
+                  <ConfirmButton
+                    message={`Permanently delete all ${storyList.total} post(s) in the trash? This cannot be undone.`}
+                    className="button-link-delete"
+                    formAction={emptyTrashAction}
+                  >
+                    Empty Trash
+                  </ConfirmButton>
+                  <input type="hidden" name="scope" value="posts" />
+                </>
+              ) : null}
             </span>
           </div>
 
@@ -251,19 +286,25 @@ export default async function ContentPage({
                 {storyList.rows.length === 0 ? (
                   <tr>
                     <td className="no-items" colSpan={6}>
-                      No posts found.{" "}
-                      {canCreate ? <Link href="/admin/content?tab=posts&new=1">Write your first post</Link> : null}
+                      {status === "trash" ? (
+                        "The trash is empty."
+                      ) : (
+                        <>
+                          No posts found.{" "}
+                          {canCreate ? <Link href="/admin/content?tab=posts&new=1">Write your first post</Link> : null}
+                        </>
+                      )}
                     </td>
                   </tr>
                 ) : (
                   storyList.rows.map((row) => (
                     <tr key={row.id}>
-                      <th scope="row" className="check-column">
+                      <th scope="row" className="check-column" data-colname="Select">
                         <input type="checkbox" name="selected" value={row.id} aria-label={`Select ${row.title}`} />
                       </th>
-                      <td className="column-title">
+                      <td className="column-title" data-colname="Title">
                         <strong>
-                          {canEdit ? (
+                          {canEdit && !row.deletedAt ? (
                             <Link href={`/admin/content?tab=posts&edit=${row.id}`} className="row-title">
                               {row.title}
                             </Link>
@@ -271,34 +312,36 @@ export default async function ContentPage({
                             row.title
                           )}
                         </strong>
-                        {row.published ? null : <span className="post-state">Draft</span>}
+                        {row.deletedAt ? <span className="post-state">Trashed</span> : row.published ? null : <span className="post-state">Draft</span>}
                         {row.featured ? <span className="post-state">Featured</span> : null}
                         <span className="row-slug">/{row.slug}</span>
-                        <div className="row-actions">
-                          {canEdit ? (
-                            <span>
-                              <Link href={`/admin/content?tab=posts&edit=${row.id}`}>Edit</Link>
-                              <span className="sep"> | </span>
-                            </span>
-                          ) : null}
-                          <span>
-                            <a href={`/blogs-and-articles/${row.slug}`} target="_blank" rel="noreferrer">
-                              View
-                            </a>
-                          </span>
-                          {canDelete ? (
-                            <span className="trash">
-                              <span className="sep"> | </span>
-                              <DeletePostButton id={row.id} title={row.title} />
-                            </span>
-                          ) : null}
-                        </div>
+                        <PostRowActions
+                          id={row.id}
+                          title={row.title}
+                          slug={row.slug}
+                          category={row.category}
+                          country={row.country}
+                          published={row.published}
+                          featured={row.featured}
+                          trashed={Boolean(row.deletedAt)}
+                          canEdit={canEdit}
+                          canCreate={canCreate}
+                          canDelete={canDelete}
+                          categories={POST_CATEGORIES}
+                          countries={POST_REGIONS}
+                        />
                       </td>
-                      <td>{row.author}</td>
-                      <td>{row.category}</td>
-                      <td>{row.country}</td>
-                      <td>
-                        {row.published ? (
+                      <td data-colname="Author">{row.author}</td>
+                      <td data-colname="Categories">{row.category}</td>
+                      <td data-colname="Region">{row.country}</td>
+                      <td data-colname="Date">
+                        {row.deletedAt ? (
+                          <>
+                            Trashed
+                            <br />
+                            {dt(row.deletedAt)}
+                          </>
+                        ) : row.published ? (
                           <>
                             Published
                             <br />
@@ -308,7 +351,7 @@ export default async function ContentPage({
                           <>
                             Last Modified
                             <br />
-                            {dt(row.createdAt)}
+                            {dt(row.updatedAt ?? row.createdAt)}
                           </>
                         )}
                       </td>
@@ -326,6 +369,7 @@ export default async function ContentPage({
                   <th scope="col">Date</th>
                 </tr>
               </tfoot>
+
             </table>
           </div>
 

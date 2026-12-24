@@ -25,6 +25,9 @@ export const stories = pgTable("stories", {
   published: boolean("published").notNull().default(true),
   publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  /** WordPress-style trash: a non-null value means the post sits in the bin. */
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
 });
 
 /** Donation pledges submitted through the public donate form. */
@@ -316,3 +319,65 @@ export const visitEvents = pgTable("visit_events", {
 });
 
 export type VisitEvent = typeof visitEvents.$inferSelect;
+
+/* ------------------------------------------------------------------ *
+ * Media library (WordPress "Media")
+ * ------------------------------------------------------------------ */
+
+/** Every image or file that has been uploaded from the admin. */
+export const media = pgTable("media", {
+  id: serial("id").primaryKey(),
+  /** Public URL the website renders (Supabase Storage URL or /api/media/file/:id). */
+  url: text("url").notNull(),
+  /** Path inside the storage bucket, when the file lives in Supabase Storage. */
+  storageKey: text("storage_key"),
+  /** "supabase" | "database" | "external" */
+  provider: varchar("provider", { length: 20 }).notNull().default("supabase"),
+  filename: varchar("filename", { length: 240 }).notNull(),
+  mimeType: varchar("mime_type", { length: 120 }).notNull().default("application/octet-stream"),
+  size: integer("size").notNull().default(0),
+  width: integer("width"),
+  height: integer("height"),
+  alt: varchar("alt", { length: 240 }),
+  title: varchar("title", { length: 240 }),
+  caption: text("caption"),
+  folder: varchar("folder", { length: 80 }).notNull().default("uploads"),
+  uploadedById: integer("uploaded_by_id"),
+  uploadedByName: varchar("uploaded_by_name", { length: 120 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Fallback file store. Used when Supabase Storage is not configured, so uploads
+ * still work on a serverless host with no writable disk.
+ */
+export const mediaBlobs = pgTable("media_blobs", {
+  mediaId: integer("media_id").primaryKey(),
+  data: text("data").notNull(),
+});
+
+/* ------------------------------------------------------------------ *
+ * Navigation menus (WordPress "Appearance → Menus")
+ * ------------------------------------------------------------------ */
+
+export const menuItems = pgTable("menu_items", {
+  id: serial("id").primaryKey(),
+  /** primary | footer | mobile | utility — the theme location. */
+  location: varchar("location", { length: 40 }).notNull().default("primary"),
+  label: varchar("label", { length: 160 }).notNull(),
+  href: text("href").notNull().default("#"),
+  parentId: integer("parent_id"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  target: varchar("target", { length: 20 }).notNull().default("_self"),
+  enabled: boolean("enabled").notNull().default(true),
+  /** Render the item as a call-to-action button. */
+  highlight: boolean("highlight").notNull().default(false),
+  description: varchar("description", { length: 240 }),
+  /** Mega-menu banner image. */
+  image: text("image"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type MediaItem = typeof media.$inferSelect;
+export type MenuItem = typeof menuItems.$inferSelect;

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ChevronDown, CtaBand, PageBanner, SectionTitle } from "@/components/ui";
+import { ChevronDown, SectionTitle } from "@/components/ui";
+import { CtaBand, PageBanner } from "@/components/site-blocks";
 import { faqs } from "@/content/ref";
 import { MEDIA } from "@/lib/img";
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export default function FaqPage() {
   return (
     <>
-      <PageBanner title="FAQ" image={`${MEDIA}/2025/02/donors-and-partners.jpg`} crumbs={[{ label: "faq" }]} />
+      <PageBanner title="FAQ" path="/faq" image={`${MEDIA}/2025/02/donors-and-partners.jpg`} crumbs={[{ label: "faq" }]} />
       <section className="py-[50px] md:py-[100px]">
         <div className="site-container !max-w-[1190px]">
           <SectionTitle>Frequently Asked Questions (FAQ)</SectionTitle>

@@ -61,6 +61,8 @@ export function AdminShell({
   const [newOpen, setNewOpen] = useState(false);
   const [siteOpen, setSiteOpen] = useState(false);
   const [hoverKey, setHoverKey] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<{ label: string; module: string; href: string }[]>([]);
@@ -86,7 +88,13 @@ export function AdminShell({
   useEffect(() => {
     setSearch(window.location.search);
     setHoverKey(null);
+    setDrawerOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    document.body.classList.toggle("wp-drawer-open", drawerOpen);
+    return () => document.body.classList.remove("wp-drawer-open");
+  }, [drawerOpen]);
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -96,6 +104,7 @@ export function AdminShell({
         window.setTimeout(() => searchRef.current?.focus(), 50);
       }
       if (event.key === "Escape") {
+        setDrawerOpen(false);
         setSearchOpen(false);
         setNoticeOpen(false);
         setProfileOpen(false);
@@ -158,10 +167,24 @@ export function AdminShell({
   const firstName = (user.fullName || user.username).trim().split(/\s+/)[0];
 
   return (
-    <div className={`wp-admin${folded ? " menu-folded" : ""}`}>
+    <div className={`wp-admin${folded ? " menu-folded" : ""}${drawerOpen ? " drawer-open" : ""}`}>
       {/* ============================ Admin bar ============================ */}
       <div id="wpadminbar" role="navigation" aria-label="Admin bar">
         <div className="ab-left">
+          <button
+            type="button"
+            className="ab-item wp-hamburger"
+            aria-label={drawerOpen ? "Close menu" : "Open menu"}
+            aria-expanded={drawerOpen}
+            aria-controls="adminmenumain"
+            onClick={() => setDrawerOpen((v) => !v)}
+          >
+            <span className="ab-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                {drawerOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
+            </span>
+          </button>
           <div className="ab-group" ref={siteRef}>
             <button type="button" className="ab-item" aria-expanded={siteOpen} onClick={() => setSiteOpen((v) => !v)}>
               <span className="ab-icon">
@@ -297,6 +320,7 @@ export function AdminShell({
       </div>
 
       {/* ============================ Admin menu =========================== */}
+      {drawerOpen ? <div className="wp-drawer-overlay" onClick={() => setDrawerOpen(false)} aria-hidden="true" /> : null}
       <div id="adminmenumain" role="navigation" aria-label="Main menu">
         <div id="adminmenuwrap">
           <ul id="adminmenu">
@@ -317,9 +341,24 @@ export function AdminShell({
                     <span className="wp-menu-label">{item.label}</span>
                     {item.badge && item.badge > 0 ? <span className="wp-menu-count">{item.badge}</span> : null}
                   </Link>
+                  {item.children?.length ? (
+                    <button
+                      type="button"
+                      className="wp-submenu-toggle"
+                      aria-label={`Show ${item.label} submenu`}
+                      aria-expanded={openGroups.includes(item.key) || current}
+                      onClick={() =>
+                        setOpenGroups((prev) => (prev.includes(item.key) ? prev.filter((k) => k !== item.key) : [...prev, item.key]))
+                      }
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
+                  ) : null}
 
-                  {current && item.children?.length ? (
-                    <ul className="wp-submenu wp-submenu-open">
+                  {(current || openGroups.includes(item.key)) && item.children?.length ? (
+                    <ul className={`wp-submenu wp-submenu-open${openGroups.includes(item.key) ? " is-expanded" : ""}`}>
                       {item.children.map((child) => (
                         <li key={child.href} className={isCurrentChild(child.href) ? "current" : undefined}>
                           <Link href={child.href} className={isCurrentChild(child.href) ? "current" : undefined}>
@@ -382,6 +421,38 @@ export function AdminShell({
           <div className="wp-clear" />
         </footer>
       </div>
+
+      {/* ======================= Mobile quick actions =================== */}
+      <nav className="wp-mobile-bar" aria-label="Quick actions">
+        <Link href="/admin" className={pathname === "/admin" ? "is-active" : undefined}>
+          <WpIcon name="dashboard" size={20} />
+          <span>Home</span>
+        </Link>
+        {quickNew.length > 0 ? (
+          <Link href={quickNew[0].href} className={pathname.startsWith("/admin/content") ? "is-active" : undefined}>
+            <WpIcon name="plus" size={20} />
+            <span>New</span>
+          </Link>
+        ) : (
+          <button type="button" onClick={() => setSearchOpen(true)}>
+            <WpIcon name="search" size={20} />
+            <span>Search</span>
+          </button>
+        )}
+        <button type="button" onClick={() => setSearchOpen(true)}>
+          <WpIcon name="search" size={20} />
+          <span>Search</span>
+        </button>
+        <button type="button" onClick={() => setNoticeOpen((v) => !v)}>
+          <WpIcon name="bell" size={20} />
+          {unread > 0 ? <span className="wp-mobile-badge">{unread}</span> : null}
+          <span>Alerts</span>
+        </button>
+        <button type="button" onClick={() => setDrawerOpen((v) => !v)}>
+          <WpIcon name="menu" size={20} />
+          <span>Menu</span>
+        </button>
+      </nav>
 
       {/* ============================ Search palette ====================== */}
       {searchOpen ? (

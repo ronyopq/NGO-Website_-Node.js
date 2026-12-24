@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SubscribeForm } from "@/components/forms";
 import { BlogCard } from "@/components/home-client";
-import { PageBanner, SectionTitle } from "@/components/ui";
+import { SectionTitle } from "@/components/ui";
+import { PageBanner } from "@/components/site-blocks";
 import { formatDate } from "@/lib/img";
 import { getStories } from "@/lib/queries";
 
@@ -43,6 +44,7 @@ export default async function BlogsPage({
     <>
       <PageBanner
         title="Blogs and Articles"
+        path="/blogs-and-articles"
         crumbs={[{ label: "our impact", href: "/our-impact" }, { label: "blogs and articles" }]}
       />
 

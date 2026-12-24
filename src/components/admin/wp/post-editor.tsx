@@ -1,8 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { saveStoryAction, trashStoryAction } from "@/app/admin/actions";
+import { useRouter } from "next/navigation";
+import { saveStoryAction } from "@/app/admin/actions";
+import { duplicateStoryAction, trashStorySoftAction } from "@/app/admin/site-actions";
 import { Notice } from "@/components/admin/kit";
+import { MediaPickerButton } from "@/components/admin/media/media-picker";
 
 /**
  * The WordPress post editor (`post.php`): title field, permalink line, content
@@ -47,8 +50,10 @@ export function PostEditorForm({
   canDelete: boolean;
   sitePath?: string;
 }) {
+  const router = useRouter();
   const [state, formAction, pending] = useActionState(saveStoryAction, {});
   const [imageUrl, setImageUrl] = useState(post?.imageUrl ?? "");
+  const [alt, setAlt] = useState("");
 
   const slugPreview = post?.slug ? `${sitePath}/${post.slug}` : "generated from the title when you save";
 
@@ -141,14 +146,34 @@ export function PostEditorForm({
                   <div className="delete-action">
                     {post && canDelete ? (
                       <button
-                        type="submit"
-                        formAction={trashStoryAction}
+                        type="button"
                         className="button-link-delete"
-                        onClick={(event) => {
-                          if (!window.confirm(`Delete “${post.title}” permanently? This cannot be undone.`)) event.preventDefault();
+                        onClick={async () => {
+                          if (!window.confirm(`Move “${post.title}” to the trash? You can restore it from Content → Trash.`)) return;
+                          const data = new FormData();
+                          data.set("id", String(post.id));
+                          await trashStorySoftAction(data);
+                          router.push("/admin/content?tab=posts");
+                          router.refresh();
                         }}
                       >
                         Move to Trash
+                      </button>
+                    ) : null}
+                    {post ? (
+                      <button
+                        type="button"
+                        className="button-link-delete"
+                        style={{ color: "var(--wp-blue)" }}
+                        onClick={async () => {
+                          const data = new FormData();
+                          data.set("id", String(post.id));
+                          await duplicateStoryAction(data);
+                          router.push("/admin/content?tab=posts");
+                          router.refresh();
+                        }}
+                      >
+                        Duplicate
                       </button>
                     ) : null}
                   </div>
@@ -217,11 +242,27 @@ export function PostEditorForm({
                     No featured image set.
                   </p>
                 )}
+                <input type="hidden" name="imageUrl" value={imageUrl} />
+                <div className="image-field" style={{ marginBottom: 8 }}>
+                  <MediaPickerButton onSelect={(url) => setImageUrl(url)} label={imageUrl ? "Replace image" : "Set featured image"} className="button button-primary" />
+                  {imageUrl ? (
+                    <button type="button" className="button" onClick={() => setImageUrl("")}>
+                      Remove image
+                    </button>
+                  ) : null}
+                </div>
                 <label className="wp-field">
-                  <span className="wp-field-label">Image URL</span>
-                  <input name="imageUrl" type="url" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} placeholder="https://…" />
-                  <span className="description">Paste the address of an uploaded image. It is used on article cards and in social previews.</span>
+                  <span className="wp-field-label">…or paste an image URL</span>
+                  <input type="text" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} placeholder="https://…" />
+                  <span className="description">Pick from the Media Library, upload a new one straight from this screen, or paste an address. It is used on article cards and in social previews.</span>
                 </label>
+                {imageUrl ? (
+                  <label className="wp-field">
+                    <span className="wp-field-label">Alternative text</span>
+                    <input type="text" value={alt} onChange={(event) => setAlt(event.target.value)} placeholder="Describe the image for screen readers" />
+                    <span className="description">Helps visually impaired visitors and search engines.</span>
+                  </label>
+                ) : null}
               </div>
             </div>
 
@@ -244,6 +285,27 @@ export function PostEditorForm({
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Thumb-reachable publish bar on phones, like the WordPress app. */}
+        <div className="wp-sticky-save wp-editor-sticky-bar">
+          {post ? (
+            <span className="description" style={{ marginRight: "auto" }}>
+              {post.published ? "Published" : "Draft"}
+            </span>
+          ) : (
+            <span className="description" style={{ marginRight: "auto" }}>
+              New post
+            </span>
+          )}
+          {canPublish && (!post || !post.published) ? (
+            <button type="submit" name="publishMode" value="submit" className="button" disabled={pending}>
+              Save Draft
+            </button>
+          ) : null}
+          <button type="submit" name="publishMode" value={canPublish ? "publish" : "submit"} className="button button-primary" disabled={pending}>
+            {pending ? "Saving…" : !canPublish ? "Submit" : post?.published ? "Update" : "Publish"}
+          </button>
         </div>
       </form>
     </>

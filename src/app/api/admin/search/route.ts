@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc, ilike, or } from "drizzle-orm";
+import { desc, ilike, or , and, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { adminUsers, contentItems, donations, messages, stories, subscribers } from "@/db/schema";
 import { currentUser } from "@/lib/admin/auth";
@@ -17,7 +17,12 @@ export async function GET(request: Request) {
 
   if (can(user.permissions, "content", "view")) {
     const [posts, items] = await Promise.all([
-      db.select().from(stories).where(or(ilike(stories.title, like), ilike(stories.excerpt, like))).orderBy(desc(stories.publishedAt)).limit(5),
+      db
+        .select()
+        .from(stories)
+        .where(and(or(ilike(stories.title, like), ilike(stories.excerpt, like)), isNull(stories.deletedAt)))
+        .orderBy(desc(stories.publishedAt))
+        .limit(5),
       db.select().from(contentItems).where(or(ilike(contentItems.title, like), ilike(contentItems.summary, like))).limit(5),
     ]);
     posts.forEach((post) => results.push({ label: post.title, module: "Blog post", href: `/admin/content?type=story&edit=${post.id}` }));

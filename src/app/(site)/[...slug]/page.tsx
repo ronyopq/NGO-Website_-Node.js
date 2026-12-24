@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SnapshotEnhancer } from "@/components/snapshot-enhancer";
-import { CtaBand } from "@/components/ui";
+import { CtaBand } from "@/components/site-blocks";
 import { home } from "@/content/ref";
 import { getSnapshot, snapshots } from "@/lib/snapshots";
 
