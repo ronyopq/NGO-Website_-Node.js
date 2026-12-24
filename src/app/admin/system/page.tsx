@@ -1,6 +1,7 @@
 import { requirePerm } from "@/lib/admin/auth";
 import { getSystemHealth } from "@/lib/admin/system";
 import { getSettings } from "@/lib/admin/settings";
+import { getMaintenance } from "@/lib/maintenance";
 import { runMaintenanceAction, toggleMaintenanceAction } from "@/app/admin/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Alert, Badge, Card, CardGrid, PageHeader, Stat, Table, Td, dt } from "@/components/admin/kit";
@@ -21,6 +22,7 @@ export default async function SystemPage() {
   await requirePerm("system", "view");
   const health = await getSystemHealth();
   const config = await getSettings();
+  const maintenance = await getMaintenance();
 
   return (
     <>
@@ -116,14 +118,14 @@ export default async function SystemPage() {
         <Card title="Emergency controls" description="Maintenance mode is also available from the Security Center.">
           <div className="flex flex-wrap items-center gap-4">
             <p className="text-sm text-brand-700 dark:text-slate-300">
-              Maintenance mode: <Badge tone={config.system.maintenanceMode ? "bad" : "good"}>{config.system.maintenanceMode ? "enabled" : "disabled"}</Badge>
+              Maintenance mode: <Badge tone={maintenance.enabled ? "bad" : "good"}>{maintenance.enabled ? "enabled" : "disabled"}</Badge>
             </p>
             <form action={toggleMaintenanceAction}>
-              <input type="hidden" name="enabled" value={config.system.maintenanceMode ? "false" : "true"} />
-              <ConfirmButton danger={!config.system.maintenanceMode} message="Toggle maintenance mode for the public website?">Toggle maintenance mode</ConfirmButton>
+              <input type="hidden" name="enabled" value={maintenance.enabled ? "false" : "true"} />
+              <ConfirmButton danger={!maintenance.enabled} message="Toggle maintenance mode for the public website?">Toggle maintenance mode</ConfirmButton>
             </form>
           </div>
-          <p className="mt-3 text-xs text-brand-500 dark:text-slate-500">{config.system.maintenanceMessage}</p>
+          <p className="mt-3 text-xs text-brand-500 dark:text-slate-500">{maintenance.message || config.system.maintenanceMessage}</p>
         </Card>
       </div>
 

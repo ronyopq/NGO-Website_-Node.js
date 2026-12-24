@@ -5,6 +5,7 @@ import { desc, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { adminSessions, backups } from "@/db/schema";
 import { getSettings } from "@/lib/admin/settings";
+import { getMaintenance } from "@/lib/maintenance";
 
 function duBytes(target: string): number {
   if (!fs.existsSync(target)) return 0;
@@ -38,6 +39,8 @@ export type SystemHealth = Awaited<ReturnType<typeof getSystemHealth>>;
 
 export async function getSystemHealth() {
   const config = await getSettings();
+  const maintenance = await getMaintenance();
+  const maintenanceEnabled = maintenance.enabled;
   const dbInfo = await db.execute<{ version: string; size: string }>(
     sql`select version() as version, pg_size_pretty(pg_database_size(current_database())) as size`,
   );
@@ -60,7 +63,7 @@ export async function getSystemHealth() {
   const healthChecks = [
     { label: "Database connection", status: dbInfo.rows.length > 0 ? "ok" : "error", detail: dbInfo.rows[0]?.size ?? "unknown" },
     { label: "Backup storage writable", status: fs.existsSync(path.join(storage, "backups")) || fs.mkdirSync(path.join(storage, "backups"), { recursive: true }) === undefined ? "ok" : "error", detail: path.relative(projectDir, path.join(storage, "backups")) },
-    { label: "Maintenance mode", status: config.system.maintenanceMode ? "warning" : "ok", detail: config.system.maintenanceMode ? "enabled — public site shows a maintenance page" : "disabled" },
+    { label: "Maintenance mode", status: maintenanceEnabled ? "warning" : "ok", detail: maintenanceEnabled ? "enabled — public site shows a maintenance page" : "disabled" },
     {
       label: "Backup freshness",
       status: lastBackup && Date.now() - new Date(lastBackup.createdAt).getTime() < 14 * 86_400_000 ? "ok" : "warning",

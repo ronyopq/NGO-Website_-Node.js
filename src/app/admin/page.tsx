@@ -300,7 +300,7 @@ export default async function DashboardPage() {
       <h1 className="wp-heading-inline">Dashboard</h1>
       <hr className="wp-header-end" />
 
-      {config.system.maintenanceMode ? (
+      {overview.maintenance.enabled ? (
         <div className="notice notice-warning inline">
           <p>
             <strong>Maintenance mode is enabled.</strong> The public website is currently showing a maintenance page. Turn it off

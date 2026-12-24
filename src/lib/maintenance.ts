@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { getSettings } from "@/lib/admin/settings";
+import { getSettingRow, getSettings } from "@/lib/admin/settings";
 
 /**
  * Everything the maintenance screen needs, resolved once per request.
@@ -40,15 +40,33 @@ export type MaintenanceConfig = {
 
 export const getMaintenance = cache(async (): Promise<MaintenanceConfig> => {
   const config = await getSettings();
+  // The raw row, not the merged config: `getSettings()` always fills the gaps
+  // with the shipped defaults, so the only way to tell whether the real switch
+  // has ever been saved is to look at the row itself.
+  const storedRow = await getSettingRow("maintenance").catch(() => null);
   const stored = (config.maintenance ?? {}) as unknown as Record<string, unknown>;
   const legacy = config.system ?? ({} as Record<string, unknown>);
 
   const str = (key: string, fallback: string) => (typeof stored[key] === "string" && stored[key] !== "" ? (stored[key] as string) : fallback);
   const flag = (key: string, fallback: boolean) => (stored[key] === undefined ? fallback : Boolean(stored[key]));
 
-  // `system.maintenanceMode` is the old switch. Honour it too, so a site that
-  // was already in maintenance mode stays in maintenance mode after an upgrade.
-  const enabled = Boolean(stored.enabled) || Boolean((legacy as Record<string, unknown>).maintenanceMode);
+  /**
+   * Which switch wins.
+   *
+   * `maintenance.enabled` is the real switch, edited in Settings → Maintenance
+   * mode. `system.maintenanceMode` is the older one, used by the Security and
+   * System screens. They used to be combined with OR, which meant that once the
+   * old one had been switched on it could keep the whole website behind the
+   * maintenance screen even after the real switch had been turned off — the
+   * website stayed down while the admin said it was live.
+   *
+   * So: if the real switch has ever been saved it is the only one that counts.
+   * The old one is only consulted on a site that has never saved the new
+   * settings, purely so an existing maintenance period survives the upgrade.
+   */
+  const storedValue = (storedRow?.value ?? null) as Record<string, unknown> | null;
+  const storedHasSwitch = Boolean(storedValue) && storedValue!.enabled !== undefined && storedValue!.enabled !== null;
+  const enabled = storedHasSwitch ? Boolean(stored.enabled) : Boolean((legacy as Record<string, unknown>).maintenanceMode);
 
   const autoDisableAt = str("autoDisableAt", "");
   const target = autoDisableAt ? new Date(autoDisableAt) : null;

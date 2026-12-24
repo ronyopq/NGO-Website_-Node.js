@@ -327,6 +327,27 @@ export async function saveSetting<K extends SettingsKey>(
     .onConflictDoUpdate({ target: settings.key, set: { value: merged, updatedBy, updatedAt: new Date() } });
 }
 
+/**
+ * The one place maintenance mode is switched on or off.
+ *
+ * There are two stored switches: `maintenance.enabled` (the real one, edited in
+ * Settings → Maintenance mode) and the older `system.maintenanceMode` used by
+ * the Security and System screens. They used to be able to disagree, and the
+ * old one won — so a website could stay stuck behind the maintenance screen
+ * even after the switch had been turned off. Every writer goes through here so
+ * the two can never drift apart again.
+ */
+export async function setMaintenanceEnabled(
+  enabled: boolean,
+  updatedBy: string,
+  extra?: Partial<Record<string, unknown>>,
+): Promise<void> {
+  const maintenance = (await getSetting("maintenance")) as unknown as Record<string, unknown>;
+  await saveSetting("maintenance", { ...maintenance, ...(extra ?? {}), enabled } as never, updatedBy);
+  const system = (await getSetting("system")) as unknown as Record<string, unknown>;
+  await saveSetting("system", { ...system, maintenanceMode: enabled } as never, updatedBy);
+}
+
 export async function getSettingRow(key: string) {
   const rows = await db.select().from(settings).where(eq(settings.key, key)).limit(1);
   return rows[0] ?? null;

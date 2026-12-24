@@ -39,7 +39,7 @@ import {
   type SessionUser,
 } from "@/lib/admin/auth";
 import { DEFAULT_ROLES, type PermissionMap } from "@/lib/admin/rbac";
-import { DEFAULT_SETTINGS, getSetting, getSettings, saveSetting, type SettingsKey } from "@/lib/admin/settings";
+import { DEFAULT_SETTINGS, getSetting, getSettings, saveSetting, setMaintenanceEnabled, type SettingsKey } from "@/lib/admin/settings";
 import { ensureBootstrap, superAdminCount } from "@/lib/admin/bootstrap";
 import {
   createBackup,
@@ -687,10 +687,11 @@ export async function toggleMaintenanceAction(formData: FormData): Promise<void>
   const guard = await actionGuard("system", "configure");
   if ("error" in guard) return;
   const enabled = str(formData.get("enabled"), 10) === "true";
-  const config = await getSettings();
-  await saveSetting("system", { ...config.system, maintenanceMode: enabled }, guard.username);
+  await setMaintenanceEnabled(enabled, guard.username);
   await audit({ user: guard, action: enabled ? "maintenance.enabled" : "maintenance.disabled", module: "security" });
   revalidatePath("/admin/security");
+  revalidatePath("/admin/settings", "layout");
+  revalidatePath("/admin");
   revalidatePath("/", "layout");
 }
 
@@ -1149,8 +1150,7 @@ export async function saveSettingsGroupAction(_prev: ActionState, formData: Form
   // Switching maintenance on or off must reach visitors immediately.
   if (groupKey === "maintenance") {
     const enabled = Boolean(next.enabled);
-    await saveSetting("system", { ...(await getSetting("system")), maintenanceMode: enabled }, guard.username);
-    await saveSetting("maintenance", next as never, guard.username);
+    await setMaintenanceEnabled(enabled, guard.username, next);
     await audit({
       user: guard,
       action: enabled ? "maintenance.enabled" : "maintenance.disabled",
@@ -1197,7 +1197,7 @@ export async function resetSettingsFieldAction(_prev: ActionState, formData: For
   if (!fieldKey) {
     await saveSetting(groupKey, {} as never, guard.username);
     if (groupKey === "maintenance") {
-      await saveSetting("system", { ...(await getSetting("system")), maintenanceMode: false }, guard.username);
+      await setMaintenanceEnabled(false, guard.username);
     }
     await audit({ user: guard, action: "settings.reset", module: "settings", recordId: groupKey });
     revalidatePath("/admin/settings", "layout");
@@ -1221,9 +1221,7 @@ export async function quickMaintenanceAction(_prev: ActionState, formData: FormD
   if ("error" in guard) return fail(guard.error);
   const enabled = str(formData.get("enabled"), 10) === "true";
 
-  const current = ((await getSetting("maintenance")) ?? {}) as unknown as Record<string, unknown>;
-  await saveSetting("maintenance", { ...current, enabled } as never, guard.username);
-  await saveSetting("system", { ...(await getSetting("system")), maintenanceMode: enabled }, guard.username);
+  await setMaintenanceEnabled(enabled, guard.username);
   await audit({ user: guard, action: enabled ? "maintenance.enabled" : "maintenance.disabled", module: "system" });
   await notify({
     roleSlug: "administrator",
