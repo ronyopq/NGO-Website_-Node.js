@@ -11,6 +11,7 @@ import { ConfirmButton, SubmitButton } from "@/components/admin/confirm-button";
 import { Alert, Badge, Card, Field, PageHeader, Table, Td, dt, inputClass } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
   const viewer = await requirePerm("dashboard", "view");

@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/admin/action-form";
 import { Alert, Card, Field, PageHeader, inputClass } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Appearance" };
 
 const COLOUR_FIELDS: [string, string][] = [
   ["primaryColor", "Primary colour"],

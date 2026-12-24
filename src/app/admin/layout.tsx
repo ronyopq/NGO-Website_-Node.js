@@ -2,21 +2,34 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { notifications, userPrefs } from "@/db/schema";
+import { messages, notifications, userPrefs, workflowItems } from "@/db/schema";
 import { currentUser } from "@/lib/admin/auth";
 import { ensureBootstrap } from "@/lib/admin/bootstrap";
+import { buildAdminMenu, buildQuickNew } from "@/lib/admin/menu";
+import { can } from "@/lib/admin/rbac";
+import { getSetting } from "@/lib/admin/settings";
 import { AdminShell, type ShellNotice } from "@/components/admin/shell";
+import "./wp-admin.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Admin Control Centre", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: {
+    default: "Dashboard ‹ SUSAG Foundation",
+    template: "%s ‹ SUSAG Foundation",
+  },
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await ensureBootstrap();
   const user = await currentUser();
   if (!user) return <>{children}</>;
 
-  const [rows, unread, prefs] = await Promise.all([
+  const mayApprove = can(user.permissions, "approvals", "view");
+  const mayReadContent = can(user.permissions, "content", "view");
+
+  const [rows, unread, prefs, pendingApprovals, unreadMessages, identity] = await Promise.all([
     db
       .select()
       .from(notifications)
@@ -28,6 +41,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       .from(notifications)
       .where(sql`(${notifications.userId} = ${user.id} or ${notifications.userId} is null) and (${notifications.roleSlug} is null or ${notifications.roleSlug} = ${user.roleSlug}) and ${notifications.read} = false`),
     db.select().from(userPrefs).where(eq(userPrefs.userId, user.id)).limit(1),
+    mayApprove
+      ? db.select({ count: sql<number>`count(*)::int` }).from(workflowItems).where(eq(workflowItems.status, "submitted"))
+      : Promise.resolve([] as { count: number }[]),
+    mayReadContent
+      ? db.select({ count: sql<number>`count(*)::int` }).from(messages).where(eq(messages.handled, false))
+      : Promise.resolve([] as { count: number }[]),
+    getSetting("identity"),
   ]);
 
   const notices: ShellNotice[] = rows.map((row) => ({
@@ -39,6 +59,14 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     type: row.type,
     createdAt: new Date(row.createdAt).toISOString().slice(0, 16).replace("T", " "),
   }));
+
+  const menu = buildAdminMenu(user.permissions, {
+    approvals: pendingApprovals[0]?.count ?? 0,
+    messages: unreadMessages[0]?.count ?? 0,
+  });
+
+  const quickNew = buildQuickNew(user.permissions);
+  const siteName = identity?.siteName ?? "SUSAG Foundation";
 
   return (
     <AdminShell
@@ -52,6 +80,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       notices={notices}
       unread={unread[0]?.count ?? 0}
       searchUrl="/api/admin/search"
+      menu={menu}
+      quickNew={quickNew}
+      siteName={siteName}
+      siteUrl="/"
     >
       {children}
     </AdminShell>

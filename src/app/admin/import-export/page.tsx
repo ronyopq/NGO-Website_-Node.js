@@ -7,6 +7,7 @@ import { ActionForm } from "@/components/admin/action-form";
 import { Alert, Badge, Card, Field, PageHeader, Table, Td, btnGhost, dt } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Import & Export" };
 
 export default async function ImportExportPage() {
   await requirePerm("settings", "view");

@@ -6,6 +6,7 @@ import { requirePerm } from "@/lib/admin/auth";
 import { Alert, Badge, Card, PageHeader, Pagination, Table, Td, btnGhost, dt, inputClass } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Audit Log" };
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ q?: string; user?: string; module?: string; result?: string; page?: string }> }) {
   await requirePerm("audit", "view");

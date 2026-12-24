@@ -24,7 +24,7 @@ export function ActionForm({
     <form action={formAction} className={className}>
       {children}
       <Notice state={state} />
-      <button type="submit" disabled={disabled || pending} className={submitClass ?? "inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:opacity-60"}>
+      <button type="submit" disabled={disabled || pending} className={submitClass ?? "button button-primary"}>
         {pending ? "Working…" : submitLabel}
       </button>
     </form>

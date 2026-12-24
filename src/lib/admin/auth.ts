@@ -20,6 +20,8 @@ export function getSessionCookie(): string {
   return SESSION_COOKIE;
 }
 const SESSION_TTL_HOURS = 8;
+/** "Remember Me" — same 14-day window WordPress uses. */
+const REMEMBER_TTL_HOURS = 24 * 14;
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
 
@@ -132,22 +134,23 @@ export async function requestMeta(): Promise<{ ip: string; userAgent: string }> 
   };
 }
 
-export async function createSession(userId: number): Promise<void> {
+export async function createSession(userId: number, remember = false): Promise<void> {
   const token = randomBytes(32).toString("hex");
   const { ip, userAgent } = await requestMeta();
+  const ttlHours = remember ? REMEMBER_TTL_HOURS : SESSION_TTL_HOURS;
   await db.insert(adminSessions).values({
     userId,
     tokenHash: createHash("sha256").update(token).digest("hex"),
     ip,
     userAgent,
-    expiresAt: new Date(Date.now() + SESSION_TTL_HOURS * 3600 * 1000),
+    expiresAt: new Date(Date.now() + ttlHours * 3600 * 1000),
   });
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_TTL_HOURS * 3600,
+    maxAge: ttlHours * 3600,
     secure: process.env.NODE_ENV === "production",
   });
 }

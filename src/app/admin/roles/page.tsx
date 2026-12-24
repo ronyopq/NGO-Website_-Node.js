@@ -10,6 +10,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Alert, Badge, Card, Field, PageHeader, Table, Td, btnGhost, inputClass } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Roles & Permissions" };
 
 export default async function RolesPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
   const viewer = await requirePerm("users", "view");

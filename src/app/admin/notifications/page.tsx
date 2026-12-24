@@ -8,6 +8,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Badge, Card, PageHeader, Stat, Table, Td, btnPrimary, dt } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Notifications" };
 
 export default async function NotificationsPage() {
   const viewer = await requirePerm("dashboard", "view");

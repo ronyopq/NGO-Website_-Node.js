@@ -9,6 +9,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Alert, Badge, Card, Field, PageHeader, Stat, Table, Td, btnPrimary, bytes, dt, inputClass } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Backups" };
 
 export default async function BackupsPage({ searchParams }: { searchParams: Promise<{ note?: string }> }) {
   const viewer = await requirePerm("backups", "view");

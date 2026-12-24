@@ -18,6 +18,7 @@ import { ConfirmButton, SubmitButton } from "@/components/admin/confirm-button";
 import { Alert, Badge, Card, Field, PageHeader, Table, Td, btnGhost, dt, inputClass } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Users" };
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
   const viewer = await requirePerm("users", "view");

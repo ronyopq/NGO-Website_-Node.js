@@ -9,6 +9,7 @@ export function ConfirmButton({
   name,
   value,
   className,
+  formAction,
 }: {
   children: React.ReactNode;
   message: string;
@@ -16,12 +17,15 @@ export function ConfirmButton({
   name?: string;
   value?: string;
   className?: string;
+  /** Lets one button submit a different server action than the surrounding form. */
+  formAction?: (formData: FormData) => void | Promise<void>;
 }) {
   return (
     <button
       type="submit"
       name={name}
       value={value}
+      formAction={formAction}
       className={`${danger ? btnDanger : btnGhost} ${className ?? ""}`}
       onClick={(event) => {
         if (!window.confirm(message)) event.preventDefault();

@@ -6,6 +6,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Alert, Badge, Card, PageHeader, Stat, Table, Td, dt } from "@/components/admin/kit";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Site Health" };
 
 const TASKS: { task: string; label: string; impact: string }[] = [
   { task: "expired-sessions", label: "Clean up expired sessions", impact: "Revokes session rows whose expiry has passed. Active sessions are untouched." },
