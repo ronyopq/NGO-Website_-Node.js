@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, PageHeader, Stat } from "@/components/admin/kit";
+import { SyncNote } from "@/components/admin/sync-note";
 import { ListManager, type ListConfig } from "@/components/admin/collections/list-manager";
 import { requirePerm } from "@/lib/admin/auth";
 import { can } from "@/lib/admin/rbac";
@@ -76,6 +77,7 @@ export default async function ProjectsPage() {
         <Stat label="Thematic areas" value={new Set(items.map((i) => i.category).filter(Boolean)).size} hint="Covered by projects" />
         <Stat label="Public address" value="/projects-and-programs" hint="In the main menu" />
       </div>
+      <SyncNote type="project" label="Projects" count={items.length} publicHref="/projects-and-programs" publicLabel="Projects & Programs" canRestore={canEdit} />
       <ListManager config={CONFIG} items={items} canCreate={canCreate} canEdit={canEdit} canDelete={canDelete} />
     </>
   );

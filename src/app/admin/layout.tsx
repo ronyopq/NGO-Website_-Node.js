@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { messages, notifications, userPrefs, workflowItems } from "@/db/schema";
 import { currentUser } from "@/lib/admin/auth";
 import { ensureBootstrap } from "@/lib/admin/bootstrap";
+import { ensureSiteMaterialised } from "@/lib/admin/materialise";
 import { buildAdminMenu, buildQuickNew } from "@/lib/admin/menu";
 import { can } from "@/lib/admin/rbac";
 import { getSetting } from "@/lib/admin/settings";
@@ -24,7 +25,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  await ensureBootstrap();
+  // Both run once per database and share a promise, so they cost nothing after
+  // the first request — and they guarantee the admin is never empty while the
+  // public website is showing content.
+  await Promise.all([ensureBootstrap(), ensureSiteMaterialised()]);
   const user = await currentUser();
   if (!user) return <>{children}</>;
 

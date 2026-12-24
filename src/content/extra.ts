@@ -470,3 +470,117 @@ export const GALLERY_BANNERS = {
   impact: `${MEDIA}/2025/02/reports-and-publications-scaled.jpg`,
   projects: `${MEDIA}/2025/02/who-we-are-scaled.jpg`,
 };
+
+/* ------------------------------------------------------------------ *
+ * Donors & partners — the logo wall on /donors-and-partners
+ * ------------------------------------------------------------------ */
+
+export type Partner = { name: string; logo: string; href: string; category: string };
+
+/**
+ * The logos that ship with the site, in the order the reference site shows them.
+ *
+ * Most of the reference logos have no readable name in the file path, so those
+ * arrive as "Partner 01", "Partner 02"… — rename each one in admin → Donors &
+ * Partners as you go. The well-known ones are named already.
+ */
+const PARTNER_FILES = [
+  "image38-1.png",
+  "image3-4.png",
+  "image11-3.png",
+  "images-1.png",
+  "images.png",
+  "663a576ae7ac6ab6d5c72af8_scbfs-black-1-2.png",
+  "IFC.png",
+  "the-nature-conservancy-logo-png_seeklogo-409536-e1743070963419.png",
+  "image2.png",
+  "images-1.jpeg",
+  "image2-3.png",
+  "image20-1.png",
+  "image_1.jpeg",
+  "CABI-Logo_Accessible_RGB.png",
+  "image8-2.png",
+  "image36.png",
+  "image7-2.png",
+  "IDH.png",
+  "image29-1.png",
+  "image40.png",
+  "eth-zurich-logo.png",
+  "Sight-and-Life-logo.png",
+  "image12-3.png",
+  "image45.png",
+  "image47-e1743072848173.png",
+  "image23.png",
+  "image42.png",
+  "image29.jpg",
+  "image26-2.png",
+  "image25.webp",
+  "image10.png",
+  "image6-3-e1743070657339.png",
+  "image22-1.png",
+  "image44.png",
+  "pran-logo-61EDC725ED-seeklogo.com_.png",
+  "image24-1.png",
+  "image33.png",
+  "image31.png",
+  "image5-1.jpg",
+  "image3-2-e1743081845942.png",
+  "image30.png",
+  "kishibazar.png",
+  "image36.jpg",
+  "image10-1.jpg",
+  "images-e1743068233825.jpeg",
+  "image26.png",
+  "image19-1-e1743082136545.png",
+  "image33-2.png",
+  "image34.png",
+  "1690137006571-e1743071315587.jpeg",
+];
+
+/** Logos the reference site keeps in its March 2025 upload folder. */
+const MARCH_FILES = new Set([
+  "images-1.png",
+  "images.png",
+  "the-nature-conservancy-logo-png_seeklogo-409536-e1743070963419.png",
+  "images-1.jpeg",
+  "image_1.jpeg",
+  "CABI-Logo_Accessible_RGB.png",
+  "IDH.png",
+  "image25.webp",
+  "pran-logo-61EDC725ED-seeklogo.com_.png",
+  "kishibazar.png",
+  "images-e1743068233825.jpeg",
+  "1690137006571-e1743071315587.jpeg",
+]);
+
+/** Partners whose name can be read from the file name. */
+const KNOWN_PARTNERS: Record<string, string> = {
+  "eth-zurich-logo.png": "ETH Zurich",
+  "Sight-and-Life-logo.png": "Sight and Life",
+  "CABI-Logo_Accessible_RGB.png": "CABI",
+  "IFC.png": "International Finance Corporation (IFC)",
+  "IDH.png": "IDH",
+  "kishibazar.png": "Kishibazar",
+  "663a576ae7ac6ab6d5c72af8_scbfs-black-1-2.png": "SACB Foundation",
+  "the-nature-conservancy-logo-png_seeklogo-409536-e1743070963419.png": "The Nature Conservancy",
+  "pran-logo-61EDC725ED-seeklogo.com_.png": "PRAN-RFL Group",
+};
+
+export const PARTNERS: Partner[] = PARTNER_FILES.map((file, index) => ({
+  name: KNOWN_PARTNERS[file] ?? `Partner ${String(index + 1).padStart(2, "0")}`,
+  logo: `${MEDIA}/${MARCH_FILES.has(file) ? "2025/03" : "2025/02"}/${file}`,
+  href: "",
+  category: "Partner",
+}));
+
+export const PARTNER_PAGE_COPY = {
+  title: "Donors & Partners",
+  heading: "Join Us as a Valued Partner",
+  paragraphs: [
+    "At SAF, we believe lasting impact comes from strong partnerships. Whether you’re a government entity, development organization, private sector leader, research institution, or donor, we invite you to collaborate in driving sustainable agricultural solutions for smallholder farmers.",
+    "Together, we can innovate, build resilience, and scale impactful projects & programs that transform smallholders’ lives. Join us in shaping a sustainable agricultural future.",
+  ],
+  ctaLabel: "Join Now",
+  ctaHref: "/donation",
+  banner: `${MEDIA}/2025/02/donors-and-partners.jpg`,
+};

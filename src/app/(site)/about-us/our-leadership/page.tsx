@@ -5,6 +5,7 @@ import { SectionTitle } from "@/components/ui";
 import { opt } from "@/lib/img";
 import { TeamGrid } from "@/components/team-grid";
 import { getTeam } from "@/lib/admin/team";
+import { getSiteText } from "@/lib/site-text";
 import { getSiteContent } from "@/lib/site-content";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
  * Team, falling back to the list that ships with the site.
  */
 export default async function LeadershipPage() {
-  const [team, content] = await Promise.all([getTeam(), getSiteContent()]);
+  const [team, content, text] = await Promise.all([getTeam(), getSiteContent(), getSiteText()]);
   const people = team.filter((member) => member.name && member.name.toLowerCase() !== "name");
   const leaders = people.filter((person) => person.featured);
   const rest = people.filter((person) => !person.featured);
@@ -33,7 +34,7 @@ export default async function LeadershipPage() {
   return (
     <>
       <PageBanner
-        title="Our Leadership"
+        title={text.leadershipBannerTitle}
         path="/about-us/our-leadership"
         crumbs={[{ label: "about us", href: "/about-us" }, { label: "our leadership" }]}
       />
@@ -124,9 +125,9 @@ export default async function LeadershipPage() {
       {/* ------------------------------------------------------- the team grid */}
       <section className="bg-surface py-[50px] md:py-[100px]">
         <div className="site-container">
-          <SectionTitle className="mb-3">Our Team</SectionTitle>
+          <SectionTitle className="mb-3">{text.leadershipTeamHeading}</SectionTitle>
           <p data-aos="fade-up" className="max-w-[740px] text-base font-normal leading-[26px] text-gray-600">
-            We inspire sustainable growth from the ground up.
+            {text.leadershipTeamIntro}
           </p>
 
           <TeamGrid
@@ -154,17 +155,17 @@ export default async function LeadershipPage() {
           >
             <div className="max-w-[620px]">
               <h2 className="mb-2 text-[24px] font-semibold leading-[32px] text-gray-800 md:text-[30px] md:leading-[40px]">
-                Want to work with us?
+                {text.leadershipJoinHeading}
               </h2>
               <p className="text-base leading-[26px] text-gray-600">
-                We are always looking for people who care about smallholder farmers and sustainable agriculture.
+                {text.leadershipJoinText}
               </p>
             </div>
             <Link
               href="/career"
               className="site-btn inline-flex shrink-0 items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-red-900 md:py-[15px] md:text-base"
             >
-              See open positions
+              {text.leadershipJoinButton}
             </Link>
           </div>
         </div>

@@ -64,10 +64,12 @@ const MENU: MenuSpec[] = [
     module: "content",
     badgeKey: "messages",
     children: [
+      { label: "Everything on your website", href: "/admin/site-map", module: "content" },
       { label: "All Posts", href: "/admin/content?tab=posts", module: "content" },
       { label: "Add New Post", href: "/admin/content?tab=posts&new=1", module: "content" },
       { label: "Pages", href: "/admin/pages", module: "content" },
-      { label: "Team", href: "/admin/team", module: "content" },
+      { label: "Team / Our Leadership", href: "/admin/team", module: "content" },
+      { label: "Donors & Partners", href: "/admin/partners", module: "content" },
       { label: "Projects", href: "/admin/projects", module: "content" },
       { label: "Thematic Areas", href: "/admin/thematic", module: "content" },
       { label: "Reports & Publications", href: "/admin/reports", module: "content" },
@@ -75,10 +77,11 @@ const MENU: MenuSpec[] = [
       { label: "Photo Gallery", href: "/admin/gallery", module: "content" },
       { label: "FAQs", href: "/admin/faqs", module: "content" },
       { label: "Site Content", href: "/admin/site-content", module: "content" },
+      { label: "Website Wording", href: "/admin/site-text", module: "content" },
       { label: "Messages", href: "/admin/content?tab=messages", module: "content", badgeKey: "messages" },
       ...Object.entries(CONTENT_TYPES)
-        // These three have their own screens now, so they are not repeated here.
-        .filter(([type]) => !["team", "faq", "thematic"].includes(type))
+        // These have their own screens now, so they are not repeated here.
+        .filter(([type]) => !["team", "faq", "thematic", "partner", "document", "tender", "album", "project"].includes(type))
         .map(([type, config]) => ({
           label: config.label,
           href: `/admin/content?tab=${type}`,
@@ -117,6 +120,7 @@ const MENU: MenuSpec[] = [
       { label: "Design", href: "/admin/design", module: "appearance" },
       { label: "Menus", href: "/admin/menus", module: "menus" },
       { label: "Site Content", href: "/admin/site-content", module: "content" },
+      { label: "Website Wording", href: "/admin/site-text", module: "content" },
       { label: "Theme & Layout", href: "/admin/appearance", module: "appearance" },
       { label: "Website Identity", href: "/admin/website", module: "website" },
       { label: "Pages", href: "/admin/pages", module: "content" },

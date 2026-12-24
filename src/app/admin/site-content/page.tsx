@@ -30,6 +30,9 @@ export default async function SiteContentPage() {
             <a className="page-title-action" href="/" target="_blank" rel="noreferrer">
               View site
             </a>
+            <Link className="page-title-action" href="/admin/site-text">
+              Website wording
+            </Link>
             <Link className="page-title-action" href="/admin/menus">
               Menus
             </Link>

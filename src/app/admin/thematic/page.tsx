@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, PageHeader, Stat } from "@/components/admin/kit";
+import { SyncNote } from "@/components/admin/sync-note";
 import { ThematicManager } from "@/components/admin/collections/thematic-manager";
 import { requirePerm } from "@/lib/admin/auth";
 import { can } from "@/lib/admin/rbac";
@@ -48,6 +49,7 @@ export default async function ThematicPage() {
         <Stat label="Public address" value="/thematic-areas" hint="Listed in the main menu" />
       </div>
 
+      <SyncNote type="thematic" label="Thematic areas" count={areas.length} publicHref="/thematic-areas" publicLabel="Thematic Areas" canRestore={canEdit} />
       <ThematicManager areas={areas} canCreate={canCreate} canEdit={canEdit} canDelete={canDelete} />
     </>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, PageHeader, Stat } from "@/components/admin/kit";
+import { SyncNote } from "@/components/admin/sync-note";
 import { ListManager, type ListConfig } from "@/components/admin/collections/list-manager";
 import { requirePerm } from "@/lib/admin/auth";
 import { can } from "@/lib/admin/rbac";
@@ -77,6 +78,7 @@ export default async function TendersPage() {
         <Stat label="With a document" value={items.filter((i) => i.url).length} hint="Downloadable from the site" />
         <Stat label="Public address" value="/eoi-and-tender" hint="In the main menu" />
       </div>
+      <SyncNote type="tender" label="Notices" count={items.length} publicHref="/eoi-and-tender" publicLabel="EOI & Tenders" canRestore={canEdit} />
       <ListManager config={CONFIG} items={items} canCreate={canCreate} canEdit={canEdit} canDelete={canDelete} />
     </>
   );

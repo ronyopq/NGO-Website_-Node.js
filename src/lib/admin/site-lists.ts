@@ -9,12 +9,15 @@ import {
   PROJECTS,
   PUBLICATIONS,
   TENDERS,
+  PARTNERS,
   type CountryOffice,
+  type Partner,
   type PhotoAlbum,
   type Project,
   type Publication,
   type Tender,
 } from "@/content/extra";
+import { ensureSiteMaterialised, isMaterialised } from "@/lib/admin/materialise";
 
 /**
  * The lists behind the rest of the main menu — projects, publications, tenders
@@ -25,7 +28,7 @@ import {
  * or imports something, and every list can be taken over with one click.
  */
 
-export type ListKind = "project" | "document" | "tender" | "album";
+export type ListKind = "project" | "document" | "tender" | "album" | "partner";
 
 export type ListItem = {
   id: number;
@@ -77,6 +80,7 @@ async function readList(kind: ListKind): Promise<ListItem[]> {
 
 export async function listForAdmin(kind: ListKind): Promise<ListItem[]> {
   try {
+    await ensureSiteMaterialised();
     return await readList(kind);
   } catch (error) {
     console.error(`listForAdmin(${kind}) failed`, error);
@@ -98,8 +102,10 @@ export async function countKind(kind: ListKind): Promise<number> {
 
 export const getProjects = cache(async (): Promise<Project[]> => {
   try {
+    await ensureSiteMaterialised();
     const rows = (await readList("project")).filter((r) => r.enabled);
-    if (rows.length > 0) {
+    const total = (await readList("project")).length;
+    if (total > 0 || (await isMaterialised())) {
       return rows.map((r) => ({
         title: r.title,
         country: r.region,
@@ -120,8 +126,10 @@ export const getProjects = cache(async (): Promise<Project[]> => {
 
 export const getPublications = cache(async (): Promise<Publication[]> => {
   try {
+    await ensureSiteMaterialised();
     const rows = (await readList("document")).filter((r) => r.enabled);
-    if (rows.length > 0) {
+    const total = (await readList("document")).length;
+    if (total > 0 || (await isMaterialised())) {
       return rows.map((r) => ({
         title: r.title,
         category: r.category || "Report",
@@ -140,8 +148,10 @@ export const getPublications = cache(async (): Promise<Publication[]> => {
 
 export const getTenders = cache(async (): Promise<Tender[]> => {
   try {
+    await ensureSiteMaterialised();
     const rows = (await readList("tender")).filter((r) => r.enabled);
-    if (rows.length > 0) {
+    const total = (await readList("tender")).length;
+    if (total > 0 || (await isMaterialised())) {
       return rows.map((r) => {
         const data = r.extra as ItemData;
         return {
@@ -170,8 +180,10 @@ function isPast(value: string): boolean {
 
 export const getPhotoAlbums = cache(async (): Promise<PhotoAlbum[]> => {
   try {
+    await ensureSiteMaterialised();
     const rows = (await readList("album")).filter((r) => r.enabled);
-    if (rows.length > 0) {
+    const total = (await readList("album")).length;
+    if (total > 0 || (await isMaterialised())) {
       return rows.map((r) => {
         const data = r.extra as ItemData;
         const images = Array.isArray(data.images) ? data.images : [];
@@ -187,6 +199,22 @@ export const getPhotoAlbums = cache(async (): Promise<PhotoAlbum[]> => {
     console.error("getPhotoAlbums failed", error);
   }
   return PHOTO_ALBUMS;
+});
+
+/* ------------------------------------------------------------- partners */
+
+export const getPartners = cache(async (): Promise<Partner[]> => {
+  try {
+    await ensureSiteMaterialised();
+    const all = await readList("partner");
+    const rows = all.filter((r) => r.enabled);
+    if (all.length > 0 || (await isMaterialised())) {
+      return rows.map((r) => ({ name: r.title, logo: r.image, href: r.url, category: r.category || "Partner" }));
+    }
+  } catch (error) {
+    console.error("getPartners failed", error);
+  }
+  return PARTNERS;
 });
 
 /* ------------------------------------------------------------ countries */

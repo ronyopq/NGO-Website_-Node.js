@@ -123,6 +123,11 @@ export function WelcomePanel({
               </li>
             ) : null}
             <li>
+              <Link href="/admin/site-map">
+                <WpIcon name="post" size={16} /> Everything on your website
+              </Link>
+            </li>
+            <li>
               <Link href="/">
                 <WpIcon name="visit" size={16} /> View the website
               </Link>
@@ -139,7 +144,29 @@ export function WelcomePanel({
           <ul>
             {canAppearance ? (
               <li>
-                <Link href="/admin/appearance">
+                <Link href="/admin/site-content">
+                  <WpIcon name="appearance" size={16} /> Edit homepage content
+                </Link>
+              </li>
+            ) : null}
+            <li>
+              <Link href="/admin/site-text">
+                <WpIcon name="edit" size={16} /> Change the website wording
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/team">
+                <WpIcon name="users" size={16} /> Our Leadership &amp; team
+              </Link>
+            </li>
+            <li>
+              <Link href="/admin/partners">
+                <WpIcon name="star" size={16} /> Donors &amp; partners
+              </Link>
+            </li>
+            {canAppearance ? (
+              <li>
+                <Link href="/admin/design">
                   <WpIcon name="appearance" size={16} /> Customise theme &amp; layout
                 </Link>
               </li>

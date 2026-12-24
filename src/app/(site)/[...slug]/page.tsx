@@ -8,7 +8,7 @@ import { getPageBody, getPageOverride } from "@/lib/admin/pages";
 
 export const dynamicParams = false;
 
-const OWN_ROUTE = new Set(["contact-us"]);
+const OWN_ROUTE = new Set(["contact-us", "donors-and-partners"]);
 
 export function generateStaticParams() {
   return snapshots

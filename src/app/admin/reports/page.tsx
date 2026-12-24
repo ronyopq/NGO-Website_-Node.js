@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Alert, PageHeader, Stat } from "@/components/admin/kit";
+import { SyncNote } from "@/components/admin/sync-note";
 import { ListManager, type ListConfig } from "@/components/admin/collections/list-manager";
 import { requirePerm } from "@/lib/admin/auth";
 import { can } from "@/lib/admin/rbac";
@@ -76,6 +77,7 @@ export default async function ReportsPage() {
         <Stat label="With a PDF" value={items.filter((i) => i.url).length} hint="Downloadable from the site" />
         <Stat label="Public address" value="/reports-and-publications" hint="In the main menu" />
       </div>
+      <SyncNote type="document" label="Publications" count={items.length} publicHref="/reports-and-publications" publicLabel="Reports & Publications" canRestore={canEdit} />
       <ListManager config={CONFIG} items={items} canCreate={canCreate} canEdit={canEdit} canDelete={canDelete} />
     </>
   );

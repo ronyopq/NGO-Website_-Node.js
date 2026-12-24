@@ -4,6 +4,7 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { contentItems, type ContentItem } from "@/db/schema";
 import { faqs as refFaqs, thematic as refThematic } from "@/content/ref";
+import { ensureSiteMaterialised, isMaterialised } from "@/lib/admin/materialise";
 
 /**
  * Two more collections that ship in ref.json and can now be edited from the
@@ -46,12 +47,13 @@ function toFaq(row: ContentItem): Faq {
 
 export const getFaqs = cache(async (): Promise<Faq[]> => {
   try {
+    await ensureSiteMaterialised();
     const rows = await db
       .select()
       .from(contentItems)
       .where(and(eq(contentItems.type, "faq"), isNull(contentItems.deletedAt)))
       .orderBy(asc(contentItems.sortOrder), asc(contentItems.id));
-    if (rows.length > 0) return rows.map(toFaq).filter((f) => f.enabled && f.question);
+    if (rows.length > 0 || (await isMaterialised())) return rows.map(toFaq).filter((f) => f.enabled && f.question);
   } catch (error) {
     console.error("getFaqs failed", error);
   }
@@ -59,6 +61,7 @@ export const getFaqs = cache(async (): Promise<Faq[]> => {
 });
 
 export async function listFaqsForAdmin(): Promise<Faq[]> {
+  await ensureSiteMaterialised();
   const rows = await db
     .select()
     .from(contentItems)
@@ -97,12 +100,13 @@ function toArea(row: ContentItem): ThematicArea {
 
 export const getThematicAreas = cache(async (): Promise<ThematicArea[]> => {
   try {
+    await ensureSiteMaterialised();
     const rows = await db
       .select()
       .from(contentItems)
       .where(and(eq(contentItems.type, "thematic"), isNull(contentItems.deletedAt)))
       .orderBy(asc(contentItems.sortOrder), asc(contentItems.id));
-    if (rows.length > 0) return rows.map(toArea).filter((a) => a.enabled && a.slug);
+    if (rows.length > 0 || (await isMaterialised())) return rows.map(toArea).filter((a) => a.enabled && a.slug);
   } catch (error) {
     console.error("getThematicAreas failed", error);
   }
@@ -110,6 +114,7 @@ export const getThematicAreas = cache(async (): Promise<ThematicArea[]> => {
 });
 
 export async function listThematicForAdmin(): Promise<ThematicArea[]> {
+  await ensureSiteMaterialised();
   const rows = await db
     .select()
     .from(contentItems)

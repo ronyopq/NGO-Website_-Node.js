@@ -640,3 +640,49 @@ export async function restoreRevisionAction(formData: FormData): Promise<void> {
   await audit({ user: guard, action: "revision.restored", module: "content", recordId: id, meta: { entity: revision.entityType, entityId: revision.entityId } });
   revalidatePath("/admin/content");
 }
+
+/* ------------------------------------------------------------- site text */
+
+/**
+ * The small pieces of wording repeated across the public website — section
+ * headings, empty-state messages and button labels. Blank fields fall back to
+ * the wording the website shipped with.
+ */
+export async function saveSiteTextAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const guard = await actionGuard("content", "edit");
+  if ("error" in guard) return fail(guard.error);
+
+  const { SITE_TEXT_GROUPS } = await import("@/content/site-text");
+  const next: Record<string, string> = {};
+  for (const group of SITE_TEXT_GROUPS) {
+    for (const field of group.fields) {
+      const value = formData.get(String(field.key));
+      if (typeof value === "string" && value.trim() !== "") next[String(field.key)] = value.trim().slice(0, 2000);
+    }
+  }
+
+  await saveSetting("siteText" as SettingsKey, next as never, guard.username);
+  await audit({ user: guard, action: "content.site_text_updated", module: "content", meta: { fields: Object.keys(next).length } });
+  return ok("Website wording saved. The public site has been updated.", SITE_PATHS);
+}
+
+/** Puts one group (or all of them) back to the wording the site shipped with. */
+export async function resetSiteTextAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const guard = await actionGuard("content", "edit");
+  if ("error" in guard) return fail(guard.error);
+  const key = str(formData.get("group"), 60);
+  const existing = ((await getSettingValue("siteText")) ?? {}) as Record<string, unknown>;
+
+  if (!key || key === "all") {
+    await saveSetting("siteText" as SettingsKey, {} as never, guard.username);
+  } else {
+    const { SITE_TEXT_GROUPS } = await import("@/content/site-text");
+    const group = SITE_TEXT_GROUPS.find((g) => g.key === key);
+    const next = { ...existing };
+    if (group) for (const field of group.fields) delete next[String(field.key)];
+    await saveSetting("siteText" as SettingsKey, next as never, guard.username);
+  }
+
+  await audit({ user: guard, action: "content.site_text_reset", module: "content", meta: { group: key || "all" } });
+  return ok("The original wording is back.", SITE_PATHS);
+}

@@ -5,7 +5,7 @@ import { CtaBand, PageBanner } from "@/components/site-blocks";
 import { opt } from "@/lib/img";
 import { GALLERY_BANNERS, getCountry } from "@/content/extra";
 import { getProjects } from "@/lib/admin/site-lists";
-import { PROJECTS_EMPTY_TEXT } from "@/content/extra";
+import { getSiteText } from "@/lib/site-text";
 
 /**
  * Projects & Programs — the main page and the per-country pages.
@@ -21,7 +21,7 @@ export async function projectsMetadata(country?: string): Promise<Metadata> {
 
 export async function ProjectsPage({ country }: { country?: string }) {
   const office = country ? getCountry(country) : undefined;
-  const all = await getProjects();
+  const [all, text] = await Promise.all([getProjects(), getSiteText()]);
   const projects = office ? all.filter((project) => !project.country || project.country.toLowerCase() === office.name.toLowerCase()) : all;
 
   const crumbs = office
@@ -31,7 +31,7 @@ export async function ProjectsPage({ country }: { country?: string }) {
   return (
     <>
       <PageBanner
-        title={office ? `Projects & programs – ${office.name}` : "Projects & programs"}
+        title={office ? `${text.countryProjectsTitle} – ${office.name}` : text.projectsTitle}
         path={office ? `/${office.slug}/projects-and-programs` : "/projects-and-programs"}
         image={office?.banner || GALLERY_BANNERS.projects}
         crumbs={crumbs}
@@ -41,8 +41,8 @@ export async function ProjectsPage({ country }: { country?: string }) {
         <div className="site-container">
           {projects.length === 0 ? (
             <div className="mx-auto max-w-[720px] rounded-[12px] border border-gray-50 bg-white p-8 text-center md:p-12">
-              <SectionTitle className="mb-4 text-center">Coming soon</SectionTitle>
-              <p className="text-base leading-[26px] text-gray-600">{PROJECTS_EMPTY_TEXT}</p>
+              <SectionTitle className="mb-4 text-center">{text.projectsEmptyHeading}</SectionTitle>
+              <p className="text-base leading-[26px] text-gray-600">{text.projectsEmptyText}</p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <Link
                   href="/thematic-areas"
