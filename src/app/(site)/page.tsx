@@ -51,7 +51,6 @@ export default async function HomePage() {
     );
   }
 
-  const presence = content.home.presence;
   const work = content.home.work;
   const about = content.home.about;
   const vision = content.home.vision;
@@ -109,72 +108,6 @@ export default async function HomePage() {
           </Link>
         ) : null}
       </section>
-
-      {/* -------------------------------------------------- Global presence */}
-      {presence.enabled && legacyShow("globalPresence") ? (
-        <section className="my-[50px] md:my-[100px]">
-          <div className="site-container">
-            <SectionTitle className="mb-5 text-center md:mb-[50px]">{presence.title}</SectionTitle>
-            <div className="mx-auto flex w-full max-w-[970px] flex-col items-center lg:flex-row lg:gap-20">
-              <div
-                data-aos="fade-up"
-                className="mb-5 flex w-full flex-wrap items-center justify-center gap-[10px] rounded-[8px] border border-gray-50 bg-surface p-[10px] sm:mb-10 lg:-mt-20 lg:mb-0 lg:max-w-[180px] lg:flex-col lg:border-none lg:bg-transparent lg:p-0"
-              >
-                {presence.countries
-                  .filter((country) => country.enabled)
-                  .map((country) => (
-                    <Link
-                      key={country.name}
-                      href={country.href || "/global-presence"}
-                      className="flex items-center justify-center gap-1 rounded-[4px] bg-white p-2 shadow-lg transition-all duration-300 hover:shadow-xl lg:w-full lg:justify-start"
-                    >
-                      {country.flag ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          alt={country.name}
-                          width={15}
-                          height={15}
-                          src={opt(country.flag, 256)}
-                          className="h-[15px] w-[15px] object-contain"
-                        />
-                      ) : null}
-                      <p className="text-xs font-semibold leading-[18px] text-gray-600">{country.name}</p>
-                    </Link>
-                  ))}
-              </div>
-              <div className="flex w-full flex-col items-center">
-                {presence.mapImage ? (
-                  <div data-aos="fade-up" className="relative z-40 w-full max-w-[690px]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      alt="World map highlighting the countries where SAF works"
-                      width={691}
-                      height={483}
-                      loading="lazy"
-                      src={presence.mapImage}
-                      className="h-auto w-full max-w-[690px]"
-                    />
-                  </div>
-                ) : null}
-                <div
-                  data-aos="fade-up"
-                  className="mt-5 flex w-full max-w-[400px] items-center justify-center gap-3 rounded-[10px] border border-gray-50 bg-surface p-2 sm:mt-[50px]"
-                >
-                  <div className="flex items-center justify-center gap-1">
-                    <div className="h-[18px] w-[18px] shrink-0 rounded-full border-[2px] border-gray-50 bg-green-600" />
-                    <p className="w-fit text-xs font-normal leading-[18px] text-gray-600">{presence.currentLabel}</p>
-                  </div>
-                  <div className="h-4 w-0.5 rounded-full bg-gray-50" />
-                  <div className="flex items-center justify-center gap-1">
-                    <div className="h-[18px] w-[18px] shrink-0 rounded-full border-[2px] border-gray-50 bg-green-400" />
-                    <p className="w-fit text-xs font-normal leading-[18px] text-gray-600">{presence.previousLabel}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       {/* --------------------------------------------------------- Our work */}
       {work.enabled && legacyShow("ourWork") ? (

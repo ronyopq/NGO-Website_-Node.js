@@ -74,6 +74,10 @@ export const DEFAULT_SETTINGS = {
     notifyNewDonation: true,
     notifyBackup: true,
     notifySecurity: true,
+    notifyNewUser: false,
+    notifyFailedLogin: true,
+    digestFrequency: "weekly",
+    digestHour: 8,
   },
   security: {
     passwordPolicy: { minLength: 10, requireUpper: true, requireNumber: true, requireSymbol: true },
@@ -83,6 +87,7 @@ export const DEFAULT_SETTINGS = {
     twoFactorRequired: false,
     allowNewRegistrations: false,
     forceLogoutMinutes: 0,
+    auditRetentionDays: 365,
   },
   backup: {
     schedule: "weekly",
@@ -98,6 +103,9 @@ export const DEFAULT_SETTINGS = {
     cacheTtlMinutes: 10,
     lazyLoadImages: true,
     paginateSize: 20,
+    preloadHero: true,
+    compressResponses: true,
+    prefetchLinks: true,
   },
   /** What happens to a picture between the phone and the media library. */
   uploads: {
@@ -112,6 +120,7 @@ export const DEFAULT_SETTINGS = {
     cookieMessage: "We use cookies to improve your experience of our website.",
     dataRetentionMonths: 24,
     anonymiseOnErase: true,
+    trackVisits: true,
   },
   /** Editable copy, images and lists for every public page (see src/lib/site-content.ts). */
   content: {} as Record<string, unknown>,
@@ -199,6 +208,60 @@ export const DEFAULT_SETTINGS = {
     maintenanceMessage: "The website is temporarily unavailable for scheduled maintenance. Please try again shortly.",
     stopScheduledPublishing: false,
   },
+  /**
+   * Everything about the maintenance screen. Switching the mode on takes effect
+   * on the very next page load of the public website — there is no cache to wait
+   * for — and administrators who are signed in keep browsing the real site.
+   */
+  maintenance: {
+    enabled: false,
+    title: "We’ll be back shortly",
+    message: "We are making a few improvements to the website and will be online again very soon. Thank you for your patience.",
+    eyebrow: "Scheduled maintenance",
+    /** ISO date-time. When set and the time passes, the site reopens by itself. */
+    autoDisableAt: "",
+    showCountdown: true,
+    showContact: true,
+    contactLabel: "Need to reach us?",
+    contactEmail: "",
+    showSocial: true,
+    showLogo: true,
+    showProgress: true,
+    backgroundImage: "",
+    accent: "#971512",
+    /** Paths that stay open for everybody, comma separated — e.g. "/donation,/api/health". */
+    allowPaths: "",
+    /** Kept out of search results while the screen is up. */
+    noIndex: true,
+    /** Shown under the message, in small type. */
+    footnote: "Administrators can still sign in and use the website normally.",
+    bypassSignedIn: true,
+  },
+  /** Reading & locale — how dates, times and lists are presented. */
+  reading: {
+    timezone: "Europe/Zurich",
+    dateFormat: "dd MMM yyyy",
+    timeFormat: "HH:mm",
+    weekStartsOn: "monday",
+    language: "en",
+    postsPerPage: 12,
+    excerptLength: 180,
+    showAuthor: true,
+    showDate: true,
+    showReadingTime: false,
+    breadcrumbs: true,
+  },
+  /** Extras that make the site behave well in the wild. */
+  advanced: {
+    headCode: "",
+    bodyEndCode: "",
+    customCss: "",
+    robotsAllow: true,
+    sitemapEnabled: true,
+    adminBar: true,
+    publicErrorDetails: false,
+    gracefulImages: true,
+  },
   siteText: {
     leadershipTeamHeading: "",
   },
@@ -276,4 +339,85 @@ export async function deleteSetting(key: string) {
 export async function getSettingRows(keys: string[]) {
   if (keys.length === 0) return [];
   return db.select().from(settings).where(inArray(settings.key, keys));
+}
+
+/* -------------------------------------------------------------------- *
+ * Small helpers so the public website actually obeys the settings screen
+ * -------------------------------------------------------------------- */
+
+/** Reading preferences, clamped and safe to use in any page. */
+export async function getReading() {
+  const config = await getSettings();
+  const reading = (config.reading ?? {}) as unknown as Record<string, unknown>;
+  const num = (key: string, fallback: number, min: number, max: number) => {
+    const value = Number(reading[key]);
+    if (!Number.isFinite(value)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(value)));
+  };
+  return {
+    timezone: String(reading.timezone || "Europe/Zurich"),
+    dateFormat: String(reading.dateFormat || "dd MMM yyyy"),
+    timeFormat: String(reading.timeFormat || "HH:mm"),
+    weekStartsOn: String(reading.weekStartsOn || "monday"),
+    language: String(reading.language || "en"),
+    postsPerPage: num("postsPerPage", 12, 3, 60),
+    excerptLength: num("excerptLength", 180, 40, 600),
+    showAuthor: reading.showAuthor !== false,
+    showDate: reading.showDate !== false,
+    showReadingTime: reading.showReadingTime === true,
+    breadcrumbs: reading.breadcrumbs !== false,
+  };
+}
+
+/** The advanced switches, for the public layout, robots and sitemap. */
+export async function getAdvanced() {
+  const config = await getSettings();
+  const advanced = (config.advanced ?? {}) as unknown as Record<string, unknown>;
+  return {
+    headCode: String(advanced.headCode || ""),
+    bodyEndCode: String(advanced.bodyEndCode || ""),
+    customCss: String(advanced.customCss || ""),
+    robotsAllow: advanced.robotsAllow !== false,
+    sitemapEnabled: advanced.sitemapEnabled !== false,
+    adminBar: advanced.adminBar !== false,
+    publicErrorDetails: advanced.publicErrorDetails === true,
+    gracefulImages: advanced.gracefulImages !== false,
+  };
+}
+
+/** Formats a date the way the administrator asked for in Settings → Reading. */
+export function formatDate(date: Date | string | null | undefined, format: string, timezone: string): string {
+  if (!date) return "";
+  const value = typeof date === "string" ? new Date(date) : date;
+  if (Number.isNaN(value.getTime())) return "";
+  try {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      month2digit: undefined,
+      timeZone: timezone,
+    } as Intl.DateTimeFormatOptions).formatToParts(value);
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+    const day = get("day");
+    const year = get("year");
+    const shortMonth = get("month");
+    const monthIndex = new Intl.DateTimeFormat("en-GB", { month: "numeric", timeZone: timezone }).formatToParts(value).find((p) => p.type === "month")?.value ?? "01";
+    const longMonth = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: timezone }).formatToParts(value).find((p) => p.type === "month")?.value ?? shortMonth;
+
+    switch (format) {
+      case "dd/MM/yyyy":
+        return `${day}/${monthIndex.padStart(2, "0")}/${year}`;
+      case "MM/dd/yyyy":
+        return `${monthIndex.padStart(2, "0")}/${day}/${year}`;
+      case "yyyy-MM-dd":
+        return `${year}-${monthIndex.padStart(2, "0")}-${day}`;
+      case "MMMM d, yyyy":
+        return `${longMonth} ${Number(day)}, ${year}`;
+      default:
+        return `${day} ${shortMonth} ${year}`;
+    }
+  } catch {
+    return value.toISOString().slice(0, 10);
+  }
 }

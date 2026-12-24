@@ -5,6 +5,7 @@ import { AosInit } from "@/components/aos-init";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { getSettings } from "@/lib/admin/settings";
 import { getSiteContent } from "@/lib/site-content";
+import { getMaintenance } from "@/lib/maintenance";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -31,6 +32,16 @@ export async function generateMetadata(): Promise<Metadata> {
     seo.description ||
       "The Sustainable Agriculture Foundation (SAF), formerly the Syngenta Foundation for Sustainable Agriculture, builds on a 45-year legacy as a Swiss-based not-for-profit delivering demand-led innovations in agriculture.",
   );
+  // While the maintenance screen is up, keep the temporary page out of search
+  // results so the site is not replaced by an outage page.
+  let maintenanceNoIndex = false;
+  try {
+    const maintenance = await getMaintenance();
+    maintenanceNoIndex = maintenance.enabled && maintenance.noIndex;
+  } catch {
+    maintenanceNoIndex = false;
+  }
+
   const ogImage = String(seo.ogImage || identity.ogImage || "");
   const keywords = String(seo.keywords || "");
   const twitter = String(seo.twitterHandle || "");
@@ -43,7 +54,10 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     keywords: keywords ? keywords.split(",").map((k) => k.trim()).filter(Boolean) : undefined,
     icons: identity.favicon ? { icon: identity.favicon } : undefined,
-    robots: seo.allowIndexing === false ? { index: false, follow: false } : undefined,
+    robots:
+      seo.allowIndexing === false || maintenanceNoIndex
+        ? { index: false, follow: false, ...(maintenanceNoIndex ? { nocache: true } : {}) }
+        : undefined,
     openGraph: {
       title: defaultTitle,
       description,
@@ -61,19 +75,27 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   let analyticsId = "";
   let headHtml = "";
+  let bodyEndHtml = "";
+  let customCss = "";
   let bodyClass = "relative font-poppins antialiased";
+  let lang = "en";
   try {
     const config = await getSettings();
     analyticsId = String((config.seo as unknown as Record<string, unknown>).googleAnalyticsId || "");
     const design = config.design as unknown as Record<string, string>;
     if (design.bodyFont && design.bodyFont !== "Poppins") bodyClass = "relative antialiased";
-    headHtml = "";
+    const advanced = config.advanced as unknown as Record<string, unknown>;
+    headHtml = String(advanced?.headCode || "");
+    bodyEndHtml = String(advanced?.bodyEndCode || "");
+    customCss = String(advanced?.customCss || "");
+    const reading = config.reading as unknown as Record<string, unknown>;
+    lang = String(reading?.language || "en");
   } catch {
     /* keep the shipped defaults */
   }
 
   return (
-    <html lang="en" className={poppins.variable} suppressHydrationWarning>
+    <html lang={lang} className={poppins.variable} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -93,11 +115,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             />
           </>
         ) : null}
+        {customCss ? <style id="saf-custom-css" dangerouslySetInnerHTML={{ __html: customCss }} /> : null}
         {headHtml ? <div hidden dangerouslySetInnerHTML={{ __html: headHtml }} /> : null}
       </head>
       <body className={bodyClass}>
         {children}
         <SmoothScroll />
+        {bodyEndHtml ? <div hidden dangerouslySetInnerHTML={{ __html: bodyEndHtml }} /> : null}
         <AosInit />
       </body>
     </html>

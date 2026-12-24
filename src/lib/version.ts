@@ -8,13 +8,29 @@
  * Format: MAJOR.MINOR.PATCH — see CHANGELOG below for what each release meant.
  */
 
-export const APP_VERSION = "2.2.0";
+export const APP_VERSION = "2.3.0";
 export const APP_VERSION_DATE = "2026-12-24";
 
 export type Release = { version: string; date: string; title: string; notes: string[] };
 
 /** Newest first. Shown under Dashboard → At a Glance and Tools → Version. */
 export const CHANGELOG: Release[] = [
+  {
+    version: "2.3.0",
+    date: "2026-12-24",
+    title: "Modern maintenance mode, a slimmer header and footer, and a much richer settings centre",
+    notes: [
+      "Maintenance mode rebuilt: a designed full-screen holding page with the logo, a breathing accent, a live countdown to the reopening time, contact details and social links — all of it editable",
+      "Switching maintenance mode on now takes effect on the very next page load, on every single page of the website. Previously about a dozen public pages were served from a copy baked at build time and never showed the maintenance screen",
+      "Maintenance mode can reopen itself at a time you choose, can keep chosen addresses open, asks search engines to come back later, and never locks out a signed-in administrator",
+      "Fixed a security hole in the maintenance gate: it used to let anybody past by setting a cookie with the right name. The session is now properly validated",
+      "The top bar — and the social icons in it — fold away on a computer screen once you scroll down, so the sticky header stays slim. The search button moves into the main bar so nothing is lost",
+      "The footer is now compact: logo, one line of links and the copyright, about a third of the height. The tall layout is still available with one switch",
+      "“Our Global Presence” removed from the homepage",
+      "Settings centre rebuilt: ten tabs and ninety settings with a search box that looks through all of them, a clear “changed” marker on anything that differs from its original value, a reset button per card, and settings import as well as export",
+      "New setting groups: Maintenance mode, Reading & dates, and Advanced (custom CSS, head and body code, robots and sitemap switches) — and the new ones actually take effect on the public website",
+    ],
+  },
   {
     version: "2.2.0",
     date: "2026-12-24",

@@ -36,6 +36,8 @@ export type HeaderProps = {
     donateLabel: string;
     donateHref: string;
     showDonateButton: boolean;
+    /** Hide the top bar (and with it the social icons) once the page is scrolled. */
+    hideTopBarOnScroll: boolean;
   };
 };
 
@@ -151,15 +153,22 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
   const drawerItems = mobileMenu.length > 0 ? mobileMenu : menu;
 
   return (
-    <header className={flags.sticky ? "fixed left-0 right-0 top-0 z-[20000000]" : "relative z-[20000000]"}>
+    <header className={flags.sticky ? "fixed left-0 right-0 top-0 z-[20000000]" : "relative z-[20000000]"} data-scrolled={scrolled ? "true" : "false"}>
       <div
         className={`site-container absolute !max-w-full bg-white !px-5 transition-all duration-500 xl:!px-[32px] ${
           scrolled ? "shadow-[0_6px_24px_-12px_rgb(28_25_23/0.28)]" : "shadow-sm shadow-slate-100"
         }`}
       >
-        {/* Top bar */}
+        {/* Top bar — on a wide screen it folds away once the page is scrolled,
+            so the sticky header keeps only the logo, the menu and the buttons.
+            The search button reappears in the main bar, so nothing is lost. */}
         {flags.showTopBar && (flags.showSearch || flags.showSocial) ? (
-          <div className="site-topbar hidden w-full flex-col hxl:flex">
+          <div
+            className={`site-topbar hidden w-full flex-col hxl:flex ${
+              scrolled && flags.hideTopBarOnScroll ? "site-topbar-hidden" : ""
+            }`}
+            aria-hidden={scrolled && flags.hideTopBarOnScroll ? true : undefined}
+          >
             <div className="flex w-full flex-row items-center justify-end gap-5 py-[6px]">
               {flags.showSearch ? (
                 <button
@@ -245,12 +254,17 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
               </Link>
             ) : null}
 
+            {/* Search lives in the top bar on a wide screen. When that bar
+                folds away after scrolling, this button takes over so the
+                search never disappears. On small screens it is always here. */}
             {flags.showSearch ? (
               <button
                 type="button"
                 aria-label="Search"
                 onClick={() => setSearchOpen((v) => !v)}
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-gray-50 text-gray-600 transition-all duration-300 hover:bg-surface hxl:hidden"
+                className={`h-12 w-12 items-center justify-center rounded-full border border-gray-50 text-gray-600 transition-all duration-300 hover:bg-surface ${
+                  scrolled && flags.hideTopBarOnScroll && flags.showTopBar ? "flex" : "flex hxl:hidden"
+                }`}
               >
                 <SearchIcon className="h-5 w-5" />
               </button>

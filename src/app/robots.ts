@@ -1,5 +1,10 @@
 import type { MetadataRoute } from "next";
-import { getSettings } from "@/lib/admin/settings";
+import { getAdvanced, getSettings } from "@/lib/admin/settings";
+import { getMaintenance } from "@/lib/maintenance";
+
+// Read on every request so that switching maintenance mode on, or turning
+// indexing off in Settings, is reflected immediately.
+export const dynamic = "force-dynamic";
 
 const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
@@ -8,12 +13,22 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   let allowIndexing = true;
   let showSitemap = true;
   try {
-    const config = await getSettings();
+    const [config, advanced] = await Promise.all([getSettings(), getAdvanced()]);
     const seo = config.seo as unknown as Record<string, unknown>;
-    allowIndexing = seo.allowIndexing !== false;
-    showSitemap = seo.showSitemap !== false;
+    allowIndexing = seo.allowIndexing !== false && advanced.robotsAllow;
+    showSitemap = seo.showSitemap !== false && advanced.sitemapEnabled;
   } catch {
     /* fall back to the shipped behaviour */
+  }
+
+  // While the maintenance screen is up, ask crawlers to come back later.
+  try {
+    const maintenance = await getMaintenance();
+    if (maintenance.enabled && maintenance.noIndex) {
+      return { rules: [{ userAgent: "*", disallow: "/" }] };
+    }
+  } catch {
+    /* ignore */
   }
 
   if (!allowIndexing) {
