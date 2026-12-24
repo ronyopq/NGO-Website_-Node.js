@@ -12,6 +12,7 @@ import {
   type ActionState,
 } from "@/app/admin/list-actions";
 import { Notice } from "@/components/admin/kit";
+import { ClientPager, usePageSlice } from "@/components/client-pager";
 import { MediaPickerButton } from "@/components/admin/media/media-picker";
 import type { ListItem, ListKind } from "@/lib/admin/site-lists";
 
@@ -108,10 +109,16 @@ export function ListManager({
   const [editing, setEditing] = useState<ListItem | null>(null);
   const [checked, setChecked] = useState<number[]>([]);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const perPage = 20;
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveListItemAction, {});
   const [importState, importAction, importing] = useActionState<ActionState, FormData>(importListAction, {});
 
   const visible = items.filter((item) => !search.trim() || `${item.title} ${item.category} ${item.region} ${item.summary}`.toLowerCase().includes(search.toLowerCase()));
+  // One page at a time. `offset` keeps the reorder arrows honest, because the
+  // first card on page 2 is not the first card in the list.
+  const { rows, total, pages, page: currentPage } = usePageSlice(visible, page, perPage);
+  const offset = (currentPage - 1) * perPage;
 
   return (
     <div>
@@ -139,7 +146,10 @@ export function ListManager({
             className="regular-text"
             placeholder={`Search ${config.plural}…`}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             aria-label={`Search ${config.plural}`}
           />
         </div>
@@ -175,8 +185,8 @@ export function ListManager({
           <p>{items.length === 0 ? config.emptyText : "Clear the search box to see everything."}</p>
         </div>
       ) : (
-        <ul className="team-grid">
-          {visible.map((item, index) => (
+        <ul className="team-grid" id="list-manager-grid">
+          {rows.map((item, index) => (
             <li key={item.id} className={`team-card${item.enabled ? "" : " is-hidden"}`}>
               {canEdit || canDelete ? (
                 <label className="team-card-check">
@@ -221,7 +231,7 @@ export function ListManager({
                       <input type="hidden" name="kind" value={config.kind} />
                       <input type="hidden" name="id" value={item.id} />
                       <input type="hidden" name="direction" value="up" />
-                      <button type="submit" className="button button-small" aria-label={`Move ${item.title} up`} disabled={index === 0 && !search}>
+                      <button type="submit" className="button button-small" aria-label={`Move ${item.title} up`} disabled={offset + index === 0 && !search}>
                         ↑
                       </button>
                     </form>
@@ -266,6 +276,17 @@ export function ListManager({
           ))}
         </ul>
       )}
+
+      <ClientPager
+        page={currentPage}
+        pages={pages}
+        total={total}
+        perPage={perPage}
+        onPage={setPage}
+        noun={config.noun}
+        nounPlural={config.plural}
+        scrollTargetId="list-manager-grid"
+      />
 
       {editing ? (
         <ListEditor

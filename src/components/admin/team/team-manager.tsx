@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { ClientPager, usePageSlice } from "@/components/client-pager";
 import { useRouter } from "next/navigation";
 import {
   bulkTeamAction,
@@ -64,6 +65,8 @@ export function TeamManager({
   const [editing, setEditing] = useState<TeamRow | null>(null);
   const [checked, setChecked] = useState<number[]>([]);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const perPage = 20;
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveTeamMemberAction, {});
   const [importState, importAction, importing] = useActionState<ActionState, FormData>(importTeamAction, {});
 
@@ -72,6 +75,8 @@ export function TeamManager({
     const term = search.toLowerCase();
     return `${m.name} ${m.role} ${m.country}`.toLowerCase().includes(term);
   });
+
+  const { rows, total, pages, page: currentPage } = usePageSlice(filtered, page, perPage);
 
   return (
     <div className="team-manager">
@@ -105,7 +110,10 @@ export function TeamManager({
             className="regular-text"
             placeholder="Search the team…"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             aria-label="Search the team"
           />
         </div>
@@ -144,8 +152,8 @@ export function TeamManager({
           </p>
         </div>
       ) : (
-        <ul className="team-grid">
-          {filtered.map((member, index) => (
+        <ul className="team-grid" id="team-manager-grid">
+          {rows.map((member, index) => (
             <li key={member.id} className={`team-card${member.enabled ? "" : " is-hidden"}`}>
               {canEdit || canDelete ? (
                 <label className="team-card-check">
@@ -234,6 +242,17 @@ export function TeamManager({
           ))}
         </ul>
       )}
+
+      <ClientPager
+        page={currentPage}
+        pages={pages}
+        total={total}
+        perPage={perPage}
+        onPage={setPage}
+        noun="person"
+        nounPlural="people"
+        scrollTargetId="team-manager-grid"
+      />
 
       {editing ? (
         <TeamEditor

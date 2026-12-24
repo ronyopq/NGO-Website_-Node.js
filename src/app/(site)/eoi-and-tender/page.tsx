@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SectionTitle } from "@/components/ui";
 import { CtaBand, PageBanner } from "@/components/site-blocks";
 import { GALLERY_BANNERS } from "@/content/extra";
+import { SitePagination, paginate, readPage } from "@/components/pagination";
 import { getTenders } from "@/lib/admin/site-lists";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +13,9 @@ export const metadata: Metadata = {
 };
 
 /** Get Involved → EOI and Tender. Driven by admin → EOI & tenders. */
-export default async function TenderPage() {
-  const tenders = await getTenders();
+export default async function TenderPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const [{ page: pageParam }, allTenders] = await Promise.all([searchParams, getTenders()]);
+  const tenders = paginate(allTenders, readPage(pageParam), 6);
 
   return (
     <>
@@ -24,7 +26,7 @@ export default async function TenderPage() {
           <SectionTitle className="mb-8">Tender</SectionTitle>
 
           <ul className="flex flex-col gap-4">
-            {tenders.map((tender, index) => (
+            {tenders.rows.map((tender, index) => (
               <li
                 key={`${tender.title}-${index}`}
                 data-aos="fade-up"
@@ -59,6 +61,15 @@ export default async function TenderPage() {
               </li>
             ))}
           </ul>
+          <SitePagination
+            page={tenders.page}
+            pages={tenders.pages}
+            basePath="/eoi-and-tender"
+            total={tenders.total}
+            perPage={tenders.perPage}
+            noun="notice"
+            nounPlural="notices"
+          />
         </div>
       </section>
 

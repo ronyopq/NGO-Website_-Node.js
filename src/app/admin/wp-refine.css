@@ -2058,3 +2058,64 @@
   font-size: 10px; font-family: inherit;
 }
 @media (max-width: 900px) { .ab-search-label, .ab-kbd { display: none; } }
+
+/* =====================================================================
+   17. Page navigation — breadcrumbs and pagers (2.5.0)
+   ===================================================================== */
+
+.wp-breadcrumbs {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--wp-text-muted, #6b6663);
+}
+.wp-breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wp-breadcrumbs li { display: inline-flex; align-items: center; gap: 4px; }
+.wp-breadcrumbs a { color: var(--wp-text-muted, #6b6663); text-decoration: none; }
+.wp-breadcrumbs a:hover { color: var(--wp-red, #971512); text-decoration: underline; }
+.wp-breadcrumbs [aria-current="page"] { color: var(--wp-text, #1c1917); font-weight: 600; }
+.wp-breadcrumb-sep { opacity: 0.5; }
+[data-admin-theme="dark"] .wp-breadcrumbs [aria-current="page"] { color: #f2efec; }
+
+/* The admin copy of the public pager, in WordPress tablenav clothing. */
+.wp-admin .saf-pager {
+  margin-top: 18px;
+  align-items: flex-start;
+}
+.wp-admin .saf-pager-status { text-align: left; font-size: 12.5px; color: var(--wp-text-muted, #6b6663); }
+.wp-admin .saf-pager-list { justify-content: flex-start; gap: 4px; }
+.wp-admin .saf-pager-num,
+.wp-admin .saf-pager-btn {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 4px;
+  border-color: #c3c4c7;
+  font-size: 13px;
+  font-weight: 500;
+}
+.wp-admin .saf-pager-num:hover,
+.wp-admin .saf-pager-btn:hover { border-color: #971512; transform: none; }
+.wp-admin .saf-pager-num.is-current { background: #971512; border-color: #971512; color: #fff; }
+.wp-admin .saf-pager-gap { min-width: 20px; height: 30px; }
+[data-admin-theme="dark"] .wp-admin .saf-pager-num,
+[data-admin-theme="dark"] .wp-admin .saf-pager-btn { background: #2c2927; border-color: #3a3734; color: #e6e1dc; }
+[data-admin-theme="dark"] .wp-admin .saf-pager-status { color: #a8a29d; }
+
+/* Phones: the numbers wrap instead of pushing the card sideways, and the
+   “first” and “last” buttons step out of the way. */
+@media (max-width: 560px) {
+  .wp-admin .tablenav-pages { flex-wrap: wrap; row-gap: 4px; }
+  .wp-admin .tablenav-pages .page-numbers.first,
+  .wp-admin .tablenav-pages .page-numbers.last { display: none; }
+  .wp-admin .saf-pager-list { justify-content: flex-start; }
+  .wp-admin .saf-pager-btn span { display: none; }
+  .wp-admin .saf-pager-btn { padding: 0; min-width: 30px; }
+}

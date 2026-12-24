@@ -28,6 +28,28 @@ export async function getStories(limit = 12): Promise<Story[]> {
   }
 }
 
+/**
+ * The articles either side of this one, newest first, so an article page can
+ * offer “previous” and “next” without the visitor going back to the list.
+ */
+export async function getStoryNeighbours(slug: string): Promise<{ newer: Story | null; older: Story | null }> {
+  try {
+    await ensureSeed();
+    const rows = await db
+      .select()
+      .from(stories)
+      .where(and(eq(stories.published, true), sql`${stories.deletedAt} is null`))
+      .orderBy(desc(stories.publishedAt))
+      .limit(500);
+    const index = rows.findIndex((row) => row.slug === slug);
+    if (index === -1) return { newer: null, older: null };
+    return { newer: rows[index - 1] ?? null, older: rows[index + 1] ?? null };
+  } catch (error) {
+    console.error("getStoryNeighbours failed", error);
+    return { newer: null, older: null };
+  }
+}
+
 export async function getStoryBySlug(slug: string): Promise<Story | null> {
   try {
     await ensureSeed();

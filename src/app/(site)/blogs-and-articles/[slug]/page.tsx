@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogCard } from "@/components/home-client";
 import { ButtonLink, SectionTitle } from "@/components/ui";
 import { PageBanner } from "@/components/site-blocks";
 import { formatDate, opt } from "@/lib/img";
-import { getRelatedStories, getStoryBySlug } from "@/lib/queries";
+import { getRelatedStories, getStoryBySlug, getStoryNeighbours } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const story = await getStoryBySlug(slug);
   if (!story || !story.published) notFound();
 
-  const related = await getRelatedStories(slug, 3);
+  const [related, neighbours] = await Promise.all([getRelatedStories(slug, 3), getStoryNeighbours(slug)]);
   const paragraphs = story.body
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -72,6 +73,39 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </p>
             ))}
           </div>
+          {/* Previous and next article, so the reader can carry on without
+              going back to the list. Newer on the left, older on the right. */}
+          {neighbours.newer || neighbours.older ? (
+            <nav className="saf-page-turn" aria-label="More articles">
+              {neighbours.newer ? (
+                <Link href={`/blogs-and-articles/${neighbours.newer.slug}`} rel="prev">
+                  <span className="saf-page-turn-label">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                    Newer article
+                  </span>
+                  <strong>{neighbours.newer.title}</strong>
+                </Link>
+              ) : (
+                <span className="saf-page-turn-empty" aria-hidden="true" />
+              )}
+              {neighbours.older ? (
+                <Link href={`/blogs-and-articles/${neighbours.older.slug}`} rel="next" className="is-next">
+                  <span className="saf-page-turn-label">
+                    Older article
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </span>
+                  <strong>{neighbours.older.title}</strong>
+                </Link>
+              ) : (
+                <span className="saf-page-turn-empty" aria-hidden="true" />
+              )}
+            </nav>
+          ) : null}
+
           <div className="mt-10 border-t border-gray-50 pt-[30px]">
             <ButtonLink href="/blogs-and-articles">All blogs and articles</ButtonLink>
           </div>

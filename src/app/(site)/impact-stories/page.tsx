@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, SectionTitle } from "@/components/ui";
 import { CtaBand, PageBanner } from "@/components/site-blocks";
+import { SitePagination, paginate, readPage } from "@/components/pagination";
 import { opt } from "@/lib/img";
 import { GALLERY_BANNERS } from "@/content/extra";
+import { getReading } from "@/lib/admin/settings";
 import { getStories } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -14,8 +16,9 @@ export const metadata: Metadata = {
 };
 
 /** Our Impact → Impact Stories. Driven by the posts in admin → All Posts. */
-export default async function ImpactStoriesPage() {
-  const stories = await getStories();
+export default async function ImpactStoriesPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const [{ page: pageParam }, allStories, reading] = await Promise.all([searchParams, getStories(500), getReading()]);
+  const stories = paginate(allStories, readPage(pageParam), reading.postsPerPage);
 
   return (
     <>
@@ -28,13 +31,13 @@ export default async function ImpactStoriesPage() {
             The people behind the numbers — farmers, entrepreneurs and teams across Bangladesh, Kenya and beyond.
           </p>
 
-          {stories.length === 0 ? (
+          {stories.total === 0 ? (
             <p className="text-base leading-[26px] text-gray-600">
               No stories have been published yet. Add one in the admin under Content → All Posts and it appears here and on the blog.
             </p>
           ) : (
             <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {stories.map((story, index) => (
+              {stories.rows.map((story, index) => (
                 <li
                   key={story.slug}
                   data-aos="fade-up"
@@ -71,6 +74,15 @@ export default async function ImpactStoriesPage() {
               ))}
             </ul>
           )}
+          <SitePagination
+            page={stories.page}
+            pages={stories.pages}
+            basePath="/impact-stories"
+            total={stories.total}
+            perPage={stories.perPage}
+            noun="story"
+            nounPlural="stories"
+          />
         </div>
       </section>
 

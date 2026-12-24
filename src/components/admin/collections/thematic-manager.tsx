@@ -11,6 +11,7 @@ import {
   type ActionState,
 } from "@/app/admin/collections-actions";
 import { Notice } from "@/components/admin/kit";
+import { ClientPager, usePageSlice } from "@/components/client-pager";
 import { MediaPickerButton } from "@/components/admin/media/media-picker";
 import type { ThematicArea } from "@/lib/admin/collections";
 
@@ -41,8 +42,13 @@ export function ThematicManager({
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<ThematicArea | null>(null);
+  const [page, setPage] = useState(1);
+  const perPage = 20;
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveThematicAction, {});
   const [importState, importAction, importing] = useActionState<ActionState, FormData>(importThematicAction, {});
+
+  const { rows, total, pages, page: currentPage } = usePageSlice(areas, page, perPage);
+  const offset = (currentPage - 1) * perPage;
 
   return (
     <div>
@@ -78,8 +84,8 @@ export function ThematicManager({
           <p>Import the areas already on the website, or create a new one.</p>
         </div>
       ) : (
-        <ul className="team-grid">
-          {areas.map((area, index) => (
+        <ul className="team-grid" id="thematic-manager-grid">
+          {rows.map((area, index) => (
             <li key={area.id} className={`team-card${area.enabled ? "" : " is-hidden"}`}>
               <button type="button" className="team-card-main" onClick={() => canEdit && setEditing(area)}>
                 <span className="team-card-photo is-wide">
@@ -109,7 +115,7 @@ export function ThematicManager({
                     <form action={moveThematicAction}>
                       <input type="hidden" name="id" value={area.id} />
                       <input type="hidden" name="direction" value="up" />
-                      <button type="submit" className="button button-small" aria-label={`Move ${area.title} up`} disabled={index === 0}>
+                      <button type="submit" className="button button-small" aria-label={`Move ${area.title} up`} disabled={offset + index === 0}>
                         ↑
                       </button>
                     </form>
@@ -151,6 +157,17 @@ export function ThematicManager({
           ))}
         </ul>
       )}
+
+      <ClientPager
+        page={currentPage}
+        pages={pages}
+        total={total}
+        perPage={perPage}
+        onPage={setPage}
+        noun="area"
+        nounPlural="areas"
+        scrollTargetId="thematic-manager-grid"
+      />
 
       {editing ? (
         <ThematicEditor
