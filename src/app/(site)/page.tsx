@@ -81,21 +81,23 @@ export default async function HomePage() {
           <img alt="" src={opt(hero.imageUrl, 1920)} className="absolute inset-0 h-full w-full object-cover" />
         ) : null}
         <div className="absolute inset-0 flex items-end bg-hero-gradient pb-10 lg:pb-[134px]">
-          <div className="mx-[15px] flex w-full flex-col justify-center gap-[10px] text-white sm:mx-[30px] md:mx-[45px] md:gap-5 lg:mx-[90px]">
-            <h1
-              data-aos="fade-up"
-              className="max-w-[470px] text-[36px] font-semibold leading-[44px] sm:max-w-[500px] md:max-w-[600px] md:text-[40px] md:leading-[52px] lg:max-w-[745px] lg:text-[70px] lg:leading-[78px]"
-            >
-              {hero.title}
-            </h1>
-            {hero.subtitle ? (
-              <p
+          <div className="site-container">
+            <div className="flex w-full flex-col justify-center gap-[10px] text-white md:gap-5">
+              <h1
                 data-aos="fade-up"
-                className="max-w-[470px] pr-24 text-[22px] font-medium leading-[32px] sm:max-w-[500px] sm:pr-0 lg:max-w-[585px]"
+                className="max-w-[470px] text-[36px] font-semibold leading-[44px] sm:max-w-[500px] md:max-w-[600px] md:text-[40px] md:leading-[52px] lg:max-w-[745px] lg:text-[70px] lg:leading-[78px]"
               >
-                {hero.subtitle}
-              </p>
-            ) : null}
+                {hero.title}
+              </h1>
+              {hero.subtitle ? (
+                <p
+                  data-aos="fade-up"
+                  className="max-w-[470px] pr-24 text-[22px] font-medium leading-[32px] sm:max-w-[500px] sm:pr-0 lg:max-w-[585px]"
+                >
+                  {hero.subtitle}
+                </p>
+              ) : null}
+            </div>
           </div>
         </div>
         {hero.donateLabel ? (
