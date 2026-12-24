@@ -8,13 +8,29 @@
  * Format: MAJOR.MINOR.PATCH — see CHANGELOG below for what each release meant.
  */
 
-export const APP_VERSION = "2.3.0";
+export const APP_VERSION = "2.4.0";
 export const APP_VERSION_DATE = "2026-12-24";
 
 export type Release = { version: string; date: string; title: string; notes: string[] };
 
 /** Newest first. Shown under Dashboard → At a Glance and Tools → Version. */
 export const CHANGELOG: Release[] = [
+  {
+    version: "2.4.0",
+    date: "2026-12-24",
+    title: "A far more capable admin and a redesigned public menu",
+    notes: [
+      "Dashboard rebuilt around three questions: is the website healthy, what needs my attention, and where do I go next — with a live status strip, six real figures, a health list that links straight to the fix, quick actions and the recent audit trail",
+      "Command palette (⌘K or Ctrl+K) everywhere in the admin: search every screen, every quick action and your content in one box, with arrow keys, Enter, and a “Recently used” list that remembers what you actually use",
+      "Toast notifications replace the old top-of-page messages: confirmations and errors slide in at the bottom right, stack, carry a link to what changed and dismiss themselves",
+      "Keyboard shortcuts throughout the admin: ⌘K or / to search, G then D/C/W/S to jump, N for a new article, ? for a shortcut card, Esc to close anything",
+      "The sidebar can be filtered by typing, so a long menu becomes a short one in a second",
+      "Public menu redesigned: a reading-progress bar in the header, floating glass mega panels with an accent line, animated arrows and a “View all” pill, a slightly shrinking logo on scroll, and active items that are clearly marked",
+      "Public menu is now properly accessible: real menu semantics with aria-expanded and aria-controls, Left and Right arrow keys to move between top-level items, and a labelled panel for each group",
+      "Mobile menu rebuilt as a full-height sheet with its own search box, collapsible groups, a clear “you are here” marker and a prominent Donate button",
+      "Header search redesigned with one-tap suggestions and a proper close button",
+    ],
+  },
   {
     version: "2.3.0",
     date: "2026-12-24",

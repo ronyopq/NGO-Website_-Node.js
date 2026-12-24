@@ -12,6 +12,8 @@ import { refreshScheduledWorkAction } from "@/app/admin/actions";
 import { Badge, Table, Td, dt } from "@/components/admin/kit";
 import { WpIcon } from "@/components/admin/wp/icons";
 import { QuickDraftForm, ScreenMeta, WelcomePanel } from "@/components/admin/wp/dashboard-widgets";
+import { DashboardOverview } from "@/components/admin/dashboard-overview";
+import { getDashboardOverview } from "@/lib/admin/dashboard";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { absolute: "Dashboard ‹ SUSAG Foundation" } };
@@ -33,6 +35,7 @@ export default async function DashboardPage() {
   const user = await requirePerm("dashboard", "view");
   const health = await getSystemHealth();
   const config = await getSettings();
+  const overview = await getDashboardOverview();
   const prefs = await db.select().from(userPrefs).where(eq(userPrefs.userId, user.id)).limit(1);
   const saved = (prefs[0]?.widgets as string[] | undefined) ?? WIDGETS.map((w) => w.key);
   // A stored empty array means "everything hidden"; a first visit shows everything.
@@ -305,6 +308,15 @@ export default async function DashboardPage() {
           </p>
         </div>
       ) : null}
+
+      <DashboardOverview
+        stats={overview.stats}
+        health={overview.health}
+        activity={overview.activity}
+        maintenanceEnabled={overview.maintenance.enabled}
+        version={overview.version}
+        versionLabel={overview.versionLabel}
+      />
 
       <WelcomePanel
         firstName={user.fullName.split(" ")[0]}

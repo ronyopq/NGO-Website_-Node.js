@@ -7,6 +7,8 @@ import { logoutAction } from "@/app/admin/actions";
 import { APP_VERSION, versionLabel } from "@/lib/version";
 import { WpIcon } from "@/components/admin/wp/icons";
 import { AdminNavProgress } from "@/components/admin/nav-progress";
+import { Toaster, toast } from "@/components/admin/toast";
+import { CommandPalette, type PaletteCommand } from "@/components/admin/command-palette";
 import type { AdminMenuItem } from "@/lib/admin/menu";
 
 export type ShellNavItem = { href: string; label: string; exact?: boolean; permission?: boolean };
@@ -20,6 +22,18 @@ export type ShellNotice = { id: number; title: string; body: string | null; href
  * is filled blue and its submenu stays open, other items fly out on hover, and
  * "Collapse menu" folds the sidebar down to icons.
  */
+
+const SHORTCUTS: { keys: string[]; label: string }[] = [
+  { keys: ["⌘", "K"], label: "Open the command palette and search everything" },
+  { keys: ["G", "D"], label: "Go to the Dashboard" },
+  { keys: ["G", "C"], label: "Go to Content" },
+  { keys: ["G", "W"], label: "Go to Website" },
+  { keys: ["G", "S"], label: "Go to Settings" },
+  { keys: ["N"], label: "Write a new article" },
+  { keys: ["/"], label: "Search the admin" },
+  { keys: ["?"], label: "Show this list" },
+  { keys: ["Esc"], label: "Close any dialog or menu" },
+];
 
 function useOutside(onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -74,6 +88,8 @@ export function AdminShell({
      looking at this one. One small batch after first paint, then each menu item
      is prefetched as soon as the pointer or focus reaches it. */
   const prefetched = useRef<Set<string>>(new Set());
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [navFilter, setNavFilter] = useState("");
   const warm = useCallback(
     (href: string) => {
       if (!href || !href.startsWith("/admin") || prefetched.current.has(href)) return;
@@ -134,44 +150,85 @@ export function AdminShell({
     return () => document.body.classList.remove("wp-drawer-open");
   }, [drawerOpen]);
 
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  /* ------------------------------------------------ keyboard shortcuts */
   useEffect(() => {
+    let pending = "";
+    let pendingTimer = 0;
+
+    const typing = (target: EventTarget | null) => {
+      const element = target as HTMLElement | null;
+      if (!element) return false;
+      const tag = element.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || element.isContentEditable;
+    };
+
     const handler = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      const key = event.key;
+
+      if ((event.metaKey || event.ctrlKey) && key.toLowerCase() === "k") {
         event.preventDefault();
-        setSearchOpen(true);
-        window.setTimeout(() => searchRef.current?.focus(), 50);
+        setSearchOpen((value) => !value);
+        return;
       }
-      if (event.key === "Escape") {
+
+      if (key === "Escape") {
         setDrawerOpen(false);
         setSearchOpen(false);
+        setShortcutsOpen(false);
         setNoticeOpen(false);
         setProfileOpen(false);
         setNewOpen(false);
         setSiteOpen(false);
+        return;
+      }
+
+      if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
+
+      if (key === "/") {
+        event.preventDefault();
+        setSearchOpen(true);
+        return;
+      }
+      if (key === "?") {
+        event.preventDefault();
+        setShortcutsOpen(true);
+        return;
+      }
+      if (key.toLowerCase() === "n") {
+        event.preventDefault();
+        router.push("/admin/content?tab=posts&new=1");
+        return;
+      }
+
+      /* "g then d" style jumps, like GitHub. */
+      if (pending === "g") {
+        const target: Record<string, string> = { d: "/admin", c: "/admin/content", w: "/admin/website", s: "/admin/settings", m: "/admin/site-map" };
+        const href = target[key.toLowerCase()];
+        window.clearTimeout(pendingTimer);
+        pending = "";
+        if (href) {
+          event.preventDefault();
+          router.push(href);
+          return;
+        }
+      }
+      if (key.toLowerCase() === "g") {
+        pending = "g";
+        window.clearTimeout(pendingTimer);
+        pendingTimer = window.setTimeout(() => {
+          pending = "";
+        }, 1200);
       }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, []);
 
-  useEffect(() => {
-    if (!searchOpen) return;
-    const term = query.trim();
-    if (term.length < 2) {
-      setResults([]);
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      void (async () => {
-        const res = await fetch(`${searchUrl}?q=${encodeURIComponent(term)}`);
-        if (!res.ok) return;
-        const data = (await res.json()) as { results: { label: string; module: string; href: string }[] };
-        setResults(data.results ?? []);
-      })();
-    }, 220);
-    return () => window.clearTimeout(timer);
-  }, [query, searchOpen, searchUrl]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+    window.addEventListener("keydown", handler);
+    return () => {
+      window.removeEventListener("keydown", handler);
+      window.clearTimeout(pendingTimer);
+    };
+  }, [router]);
 
   function toggleFold() {
     setFolded((value) => {
@@ -187,6 +244,43 @@ export function AdminShell({
   }
 
   const here = `${pathname}${search}`;
+
+  /* The sidebar filter narrows the menu down to the screens whose label — or the
+     label of one of their children — matches what was typed. */
+  const navTerm = navFilter.trim().toLowerCase();
+  const navActive = navTerm.length > 0;
+  const visibleMenu = !navActive
+    ? menu
+    : menu
+        .map((item) => {
+          const labelHit = item.label.toLowerCase().includes(navTerm);
+          const children = (item.children ?? []).filter((child) => child.label.toLowerCase().includes(navTerm));
+          if (!labelHit && children.length === 0) return null;
+          return labelHit ? item : { ...item, children };
+        })
+        .filter((item): item is AdminMenuItem => item !== null);
+
+  /* ------------------------------------------- everything the palette can do */
+  const commands: PaletteCommand[] = (() => {
+    const list: PaletteCommand[] = [];
+    for (const item of menu) {
+      list.push({ id: `go-${item.href}`, label: item.label, hint: "Go to", group: "Screens", href: item.href, keywords: item.key });
+      for (const child of item.children ?? []) {
+        list.push({ id: `go-${child.href}`, label: child.label, hint: item.label, group: "Screens", href: child.href, keywords: `${item.label} ${child.label}` });
+      }
+    }
+    for (const item of quickNew) {
+      list.push({ id: `new-${item.href}`, label: item.label, hint: "Create", group: "Actions", href: item.href, keywords: "new add create" });
+    }
+    list.push(
+      { id: "act-view-site", label: "Open the website in a new tab", hint: "Action", group: "Actions", run: () => window.open(siteUrl, "_blank", "noreferrer"), keywords: "visit view site frontend" },
+      { id: "act-toggle-theme", label: theme === "dark" ? "Switch to the light theme" : "Switch to the dark theme", hint: "Action", group: "Actions", run: () => switchTheme(), keywords: "theme dark light appearance" },
+      { id: "act-collapse", label: folded ? "Expand the sidebar" : "Collapse the sidebar", hint: "Action", group: "Actions", run: () => toggleFold(), keywords: "sidebar menu collapse fold" },
+      { id: "act-shortcuts", label: "Show the keyboard shortcuts", hint: "Action", group: "Actions", run: () => setShortcutsOpen(true), keywords: "help keyboard shortcuts ?" },
+      { id: "act-logout", label: "Sign out", hint: "Action", group: "Actions", run: () => toast.info("Use the Howdy menu in the top right to sign out."), keywords: "logout sign out exit" },
+    );
+    return list;
+  })();
 
   const isCurrent = (item: AdminMenuItem) => {
     if (item.exact) return pathname === item.href;
@@ -272,10 +366,12 @@ export function AdminShell({
         </div>
 
         <div className="ab-right">
-          <button type="button" className="ab-item" onClick={() => setSearchOpen(true)} title="Search everything (⌘K)">
+          <button type="button" className="ab-item ab-search" onClick={() => setSearchOpen(true)} title="Search everything (⌘K or Ctrl+K)">
             <span className="ab-icon">
               <WpIcon name="search" size={16} />
             </span>
+            <span className="ab-label ab-search-label">Search</span>
+            <kbd className="ab-kbd">⌘K</kbd>
             <span className="ab-label">Search</span>
           </button>
 
@@ -362,8 +458,28 @@ export function AdminShell({
       {drawerOpen ? <div className="wp-drawer-overlay" onClick={() => setDrawerOpen(false)} aria-hidden="true" /> : null}
       <div id="adminmenumain" role="navigation" aria-label="Main menu">
         <div id="adminmenuwrap">
+          {!folded ? (
+            <div className="wp-nav-filter">
+              <WpIcon name="search" size={15} />
+              <input
+                value={navFilter}
+                onChange={(event) => setNavFilter(event.target.value)}
+                placeholder="Filter the menu"
+                aria-label="Filter the admin menu"
+              />
+              {navFilter ? (
+                <button type="button" onClick={() => setNavFilter("")} aria-label="Clear the menu filter">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              ) : (
+                <kbd>⌘K</kbd>
+              )}
+            </div>
+          ) : null}
           <ul id="adminmenu">
-            {menu.map((item) => {
+            {visibleMenu.map((item) => {
               const current = isCurrent(item);
               const flyout = hoverKey === item.key && Boolean(item.children?.length) && (!current || folded);
               return (
@@ -399,7 +515,7 @@ export function AdminShell({
                     </button>
                   ) : null}
 
-                  {(current || openGroups.includes(item.key)) && item.children?.length ? (
+                  {(current || openGroups.includes(item.key) || navActive) && item.children?.length ? (
                     <ul className={`wp-submenu wp-submenu-open${openGroups.includes(item.key) ? " is-expanded" : ""}`}>
                       {item.children.map((child) => (
                         <li key={child.href} className={isCurrentChild(child.href) ? "current" : undefined}>
@@ -504,29 +620,30 @@ export function AdminShell({
         </button>
       </nav>
 
-      {/* ============================ Search palette ====================== */}
-      {searchOpen ? (
-        <div className="wp-modal-backdrop" onClick={() => setSearchOpen(false)}>
-          <div className="wp-modal" onClick={(event) => event.stopPropagation()}>
-            <input
-              ref={searchRef}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search content, users, messages, donations, settings…"
-              aria-label="Search the admin"
-            />
-            <p className="wp-modal-hint">
-              {results.length > 0 ? `${results.length} result(s) you are allowed to see` : "Type at least 2 characters"}
-            </p>
-            <div>
-              {results.map((result) => (
-                <Link key={result.href} href={result.href} onClick={() => setSearchOpen(false)} className="wp-modal-result">
-                  <span>{result.label}</span>
-                  <span className="module">{result.module}</span>
-                </Link>
+      {/* ========================= Command palette (⌘K) =================== */}
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} commands={commands} searchUrl={searchUrl} />
+
+      {/* ================================ Toasts ============================ */}
+      <Toaster />
+
+      {/* ======================= Keyboard shortcuts help =================== */}
+      {shortcutsOpen ? (
+        <div className="wp-modal-backdrop" onClick={() => setShortcutsOpen(false)}>
+          <div className="wp-modal wp-shortcuts" onClick={(event) => event.stopPropagation()} role="dialog" aria-label="Keyboard shortcuts">
+            <h2>Keyboard shortcuts</h2>
+            <ul>
+              {SHORTCUTS.map((shortcut) => (
+                <li key={shortcut.keys.join(" ")}>
+                  <span>
+                    {shortcut.keys.map((key) => (
+                      <kbd key={key}>{key}</kbd>
+                    ))}
+                  </span>
+                  {shortcut.label}
+                </li>
               ))}
-            </div>
-            <p className="wp-modal-hint">Press Esc to close. Results respect your role permissions.</p>
+            </ul>
+            <p className="wp-modal-hint">Press Esc to close.</p>
           </div>
         </div>
       ) : null}
