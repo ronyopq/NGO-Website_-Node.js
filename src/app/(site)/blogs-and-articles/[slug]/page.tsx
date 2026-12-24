@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlogCard } from "@/components/home-client";
-import { ButtonLink, PageBanner, SectionTitle } from "@/components/ui";
+import { ButtonLink, SectionTitle } from "@/components/ui";
+import { PageBanner } from "@/components/site-blocks";
 import { formatDate, opt } from "@/lib/img";
 import { getRelatedStories, getStoryBySlug } from "@/lib/queries";
 

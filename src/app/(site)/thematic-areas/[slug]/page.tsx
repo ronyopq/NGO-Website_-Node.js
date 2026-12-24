@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, CtaBand, PageBanner, SectionTitle } from "@/components/ui";
+import { ChevronRight, SectionTitle } from "@/components/ui";
+import { CtaBand, PageBanner } from "@/components/site-blocks";
 import { thematic } from "@/content/ref";
 import { opt } from "@/lib/img";
 

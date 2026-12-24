@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "dashboard.susagfoundation.org" },
       { protocol: "https", hostname: "images.pexels.com" },
+      { protocol: "https", hostname: "*.supabase.co" },
     ],
   },
   async redirects() {

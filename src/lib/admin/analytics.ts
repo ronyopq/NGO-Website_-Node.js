@@ -50,8 +50,8 @@ export async function getAnalyticsSummary(days = 30) {
 
   const [postCount, draftCount, donationsAgg, donationMonthly, messageAgg, pendingMessages, subscriberAgg, logins, failedLogins] =
     await Promise.all([
-      db.select({ count: sql<number>`count(*)::int` }).from(stories).where(sql`${stories.published} = true`),
-      db.select({ count: sql<number>`count(*)::int` }).from(stories).where(sql`${stories.published} = false`),
+      db.select({ count: sql<number>`count(*)::int` }).from(stories).where(sql`${stories.published} = true and ${stories.deletedAt} is null`),
+      db.select({ count: sql<number>`count(*)::int` }).from(stories).where(sql`${stories.published} = false and ${stories.deletedAt} is null`),
       db
         .select({
           total: sql<string>`coalesce(sum(${donations.amount}), 0)`,

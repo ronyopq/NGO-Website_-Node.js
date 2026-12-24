@@ -1,4 +1,23 @@
-const OPTIMISED_HOSTS = ["dashboard.susagfoundation.org", "images.pexels.com"];
+const BASE_OPTIMISED_HOSTS = ["dashboard.susagfoundation.org", "images.pexels.com"];
+
+/** Hosts the Next.js image optimiser is allowed to fetch from. */
+function optimisedHosts(): string[] {
+  const hosts = [...BASE_OPTIMISED_HOSTS];
+  const storage = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (storage) {
+    try {
+      hosts.push(new URL(storage).hostname);
+    } catch {
+      /* ignore a malformed URL */
+    }
+  }
+  (process.env.NEXT_PUBLIC_IMAGE_HOSTS || "")
+    .split(",")
+    .map((h) => h.trim())
+    .filter(Boolean)
+    .forEach((h) => hosts.push(h));
+  return hosts;
+}
 
 /** Media library base (headless WordPress uploads of the reference site). */
 export const MEDIA = "https://dashboard.susagfoundation.org/wp-content/uploads";
@@ -15,7 +34,7 @@ export function opt(src: string, width: Width = 1080): string {
   if (/\.svg(\?|$)/i.test(src)) return src;
   try {
     const host = new URL(src).hostname;
-    if (!OPTIMISED_HOSTS.includes(host)) return src;
+    if (!optimisedHosts().includes(host)) return src;
   } catch {
     return src;
   }

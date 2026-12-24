@@ -19,7 +19,7 @@ export async function getStories(limit = 12): Promise<Story[]> {
     return await db
       .select()
       .from(stories)
-      .where(eq(stories.published, true))
+      .where(and(eq(stories.published, true), sql`${stories.deletedAt} is null`))
       .orderBy(desc(stories.publishedAt))
       .limit(limit);
   } catch (error) {
@@ -31,7 +31,11 @@ export async function getStories(limit = 12): Promise<Story[]> {
 export async function getStoryBySlug(slug: string): Promise<Story | null> {
   try {
     await ensureSeed();
-    const rows = await db.select().from(stories).where(eq(stories.slug, slug)).limit(1);
+    const rows = await db
+      .select()
+      .from(stories)
+      .where(and(eq(stories.slug, slug), sql`${stories.deletedAt} is null`))
+      .limit(1);
     return rows[0] ?? null;
   } catch (error) {
     console.error("getStoryBySlug failed", error);
@@ -44,7 +48,7 @@ export async function getRelatedStories(slug: string, limit = 3): Promise<Story[
     const rows = await db
       .select()
       .from(stories)
-      .where(and(eq(stories.published, true), sql`${stories.slug} <> ${slug}`))
+      .where(and(eq(stories.published, true), sql`${stories.deletedAt} is null`, sql`${stories.slug} <> ${slug}`))
       .orderBy(desc(stories.publishedAt))
       .limit(limit);
     return rows;
@@ -79,7 +83,7 @@ export async function getAdminData(): Promise<AdminData> {
 
   try {
     const [storyRows, donationRows, messageRows, subscriberRows] = await Promise.all([
-      db.select().from(stories).orderBy(desc(stories.createdAt)).limit(50),
+      db.select().from(stories).where(sql`${stories.deletedAt} is null`).orderBy(desc(stories.createdAt)).limit(50),
       db.select().from(donations).orderBy(desc(donations.createdAt)).limit(50),
       db.select().from(messages).orderBy(desc(messages.createdAt)).limit(50),
       db.select().from(subscribers).orderBy(desc(subscribers.createdAt)).limit(50),

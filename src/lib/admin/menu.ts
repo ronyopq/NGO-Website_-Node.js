@@ -66,6 +66,7 @@ const MENU: MenuSpec[] = [
     children: [
       { label: "All Posts", href: "/admin/content?tab=posts", module: "content" },
       { label: "Add New Post", href: "/admin/content?tab=posts&new=1", module: "content" },
+      { label: "Site Content", href: "/admin/site-content", module: "content" },
       { label: "Messages", href: "/admin/content?tab=messages", module: "content", badgeKey: "messages" },
       ...Object.entries(CONTENT_TYPES).map(([type, config]) => ({
         label: config.label,
@@ -73,6 +74,17 @@ const MENU: MenuSpec[] = [
         module: "content",
       })),
       { label: "Trash", href: "/admin/content?tab=trash", module: "content" },
+    ],
+  },
+  {
+    key: "media",
+    label: "Media",
+    href: "/admin/media",
+    icon: "media",
+    module: "media",
+    children: [
+      { label: "Library", href: "/admin/media", module: "media" },
+      { label: "Add New", href: "/admin/media?upload=1", module: "media" },
     ],
   },
   {
@@ -90,6 +102,9 @@ const MENU: MenuSpec[] = [
     icon: "appearance",
     module: "appearance",
     children: [
+      { label: "Design", href: "/admin/design", module: "appearance" },
+      { label: "Menus", href: "/admin/menus", module: "menus" },
+      { label: "Site Content", href: "/admin/site-content", module: "content" },
       { label: "Theme & Layout", href: "/admin/appearance", module: "appearance" },
       { label: "Website Identity", href: "/admin/website", module: "website" },
     ],
@@ -152,6 +167,8 @@ const MENU: MenuSpec[] = [
     module: "settings",
     children: [
       { label: "General", href: "/admin/settings", module: "settings" },
+      { label: "Navigation & Forms", href: "/admin/settings?tab=navigation", module: "settings" },
+      { label: "Search Engines", href: "/admin/settings?tab=seo", module: "settings" },
       { label: "Integrations", href: "/admin/integrations", module: "integrations" },
       { label: "Notification Centre", href: "/admin/notifications", module: "dashboard" },
     ],
@@ -206,6 +223,7 @@ export function buildQuickNew(permissions: PermissionMap | null | undefined) {
       items.push({ label: config.label.replace(/s$/, ""), href: `/admin/content?tab=${type}&new=1` });
     }
   }
+  if (can(permissions, "media", "create")) items.push({ label: "Media file", href: "/admin/media?upload=1" });
   if (can(permissions, "users", "manage_users")) items.push({ label: "User", href: "/admin/users?new=1" });
   return items;
 }

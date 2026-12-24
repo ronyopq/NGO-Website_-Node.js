@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CtaBand, PageBanner, SectionTitle } from "@/components/ui";
+import { SectionTitle } from "@/components/ui";
+import { CtaBand, PageBanner } from "@/components/site-blocks";
 import { members } from "@/content/ref";
 import { opt } from "@/lib/img";
 
@@ -15,6 +16,7 @@ export default function LeadershipPage() {
     <>
       <PageBanner
         title="Our Leadership"
+        path="/about-us/our-leadership"
         crumbs={[{ label: "about us", href: "/about-us" }, { label: "our leadership" }]}
       />
 

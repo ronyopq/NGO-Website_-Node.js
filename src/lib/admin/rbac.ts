@@ -23,6 +23,8 @@ export const MODULES = {
   dashboard: "Overview",
   website: "Website Management",
   content: "Content Management",
+  media: "Media Library",
+  menus: "Navigation Menus",
   appearance: "Appearance",
   users: "Users & Permissions",
   security: "Security Center",
@@ -54,13 +56,28 @@ export const ACTION_LABELS: Record<Action, string> = {
 
 export type PermissionMap = Record<string, string[]>;
 
+/**
+ * Modules added after the first release. Roles created earlier have no explicit
+ * entry for them, so they inherit the permission of the module they grew out of
+ * — no role migration needed, and nobody loses access overnight.
+ */
+const MODULE_FALLBACK: Record<string, string> = {
+  media: "content",
+  menus: "appearance",
+};
+
 export function can(permissions: PermissionMap | null | undefined, module: string, action: Action): boolean {
   if (!permissions) return false;
   const all = permissions["*"];
   if (Array.isArray(all) && (all.includes("*") || all.includes(action))) return true;
   const scoped = permissions[module];
-  if (!Array.isArray(scoped)) return false;
-  return scoped.includes("*") || scoped.includes(action);
+  if (Array.isArray(scoped)) return scoped.includes("*") || scoped.includes(action);
+  const fallback = MODULE_FALLBACK[module];
+  if (fallback) {
+    const inherited = permissions[fallback];
+    if (Array.isArray(inherited)) return inherited.includes("*") || inherited.includes(action);
+  }
+  return false;
 }
 
 export function prettyPermissions(permissions: PermissionMap): string {
@@ -95,6 +112,8 @@ export const DEFAULT_ROLES: RoleSeed[] = [
       dashboard: ["view"],
       website: ["view", "edit", "configure", "manage_settings"],
       content: ["view", "create", "edit", "delete", "publish", "approve", "export", "import"],
+      media: ["view", "create", "edit", "delete", "export"],
+      menus: ["view", "edit", "configure", "manage_settings"],
       appearance: ["view", "edit", "configure", "manage_settings"],
       users: ["view"],
       security: ["view"],
@@ -117,6 +136,8 @@ export const DEFAULT_ROLES: RoleSeed[] = [
       dashboard: ["view"],
       website: ["view", "edit", "configure", "manage_settings"],
       appearance: ["view", "edit", "configure", "manage_settings"],
+      menus: ["view", "edit", "configure", "manage_settings"],
+      media: ["view", "create", "edit", "delete", "export"],
       content: ["view", "create", "edit", "delete", "publish", "approve", "export"],
       approvals: ["view", "approve"],
       analytics: ["view"],
@@ -132,6 +153,7 @@ export const DEFAULT_ROLES: RoleSeed[] = [
     permissions: {
       dashboard: ["view"],
       content: ["view", "create", "edit", "delete", "publish", "approve", "export", "import"],
+      media: ["view", "create", "edit", "delete"],
       website: ["view"],
       approvals: ["view", "approve"],
       analytics: ["view"],
@@ -146,6 +168,7 @@ export const DEFAULT_ROLES: RoleSeed[] = [
     permissions: {
       dashboard: ["view"],
       content: ["view", "create", "edit", "delete", "publish", "export"],
+      media: ["view", "create", "edit", "delete"],
       approvals: ["view", "approve"],
       analytics: ["view"],
     },
@@ -158,6 +181,7 @@ export const DEFAULT_ROLES: RoleSeed[] = [
     permissions: {
       dashboard: ["view"],
       content: ["view", "create", "edit", "export"],
+      media: ["view", "create", "edit"],
       approvals: ["view"],
     },
     system: true,
@@ -225,7 +249,7 @@ export const DEFAULT_ROLES: RoleSeed[] = [
     name: "Media Manager",
     slug: "media-manager",
     description: "Uploads and organises images and documents.",
-    permissions: { dashboard: ["view"], content: ["view", "create", "edit"], website: ["view"] },
+    permissions: { dashboard: ["view"], content: ["view", "create", "edit"], media: ["view", "create", "edit", "delete"], website: ["view"] },
     system: true,
   },
   {

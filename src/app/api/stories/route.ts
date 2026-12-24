@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq  , sql } from "drizzle-orm";
 import { db } from "@/db";
 import { stories } from "@/db/schema";
 import { asText, isAdmin, slugify } from "@/lib/auth";
@@ -10,7 +10,7 @@ export async function GET() {
     const rows = await db
       .select()
       .from(stories)
-      .where(eq(stories.published, true))
+      .where(and(eq(stories.published, true), sql`${stories.deletedAt} is null`))
       .orderBy(desc(stories.publishedAt))
       .limit(50);
     return Response.json({ stories: rows });

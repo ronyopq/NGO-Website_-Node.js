@@ -37,7 +37,14 @@ export type WpIconName =
   | "performance"
   | "media"
   | "flag"
-  | "welcome";
+  | "welcome"
+  | "menu"
+  | "palette"
+  | "link"
+  | "image"
+  | "restore"
+  | "duplicate"
+  | "drag";
 
 const paths: Record<WpIconName, ReactNode> = {
   dashboard: (
@@ -200,6 +207,28 @@ const paths: Record<WpIconName, ReactNode> = {
       <path d="M3.6 17c0-3.3 2.9-5.4 6.4-5.4s6.4 2.1 6.4 5.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </g>
   ),
+  menu: <path d="M3.5 6.5h13M3.5 10h13M3.5 13.5h13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />,
+  palette: (
+    <path
+      d="M10 3a7 7 0 100 14 2 2 0 002-2 1.6 1.6 0 011.6-1.6H15a3 3 0 003-3c0-4-3.6-7.4-8-7.4zM6 9h.01M9 6h.01M13 7h.01"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  link: (
+    <path d="M8.5 11.5a3 3 0 004.2 0l2.3-2.3a3 3 0 10-4.2-4.2l-1 1M11.5 8.5a3 3 0 00-4.2 0L5 10.8a3 3 0 104.2 4.2l1-1" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+  ),
+  image: (
+    <path d="M3 5.5A1.5 1.5 0 014.5 4h11A1.5 1.5 0 0117 5.5v9A1.5 1.5 0 0115.5 16h-11A1.5 1.5 0 013 14.5v-9zM3 13l4-3.5 3.5 3L13 10l4 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  restore: <path d="M4 10a6 6 0 106-6H6m0 0L8 2M6 4l2 2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />,
+  duplicate: (
+    <path d="M7 7V4.5A1.5 1.5 0 018.5 3h7A1.5 1.5 0 0117 4.5v7A1.5 1.5 0 0115.5 13H13M4 8.5A1.5 1.5 0 015.5 7h6A1.5 1.5 0 0113 8.5v6A1.5 1.5 0 0111.5 16h-6A1.5 1.5 0 014 14.5v-6z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  drag: <path d="M8 6h.01M12 6h.01M8 10h.01M12 10h.01M8 14h.01M12 14h.01" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />,
 };
 
 export function WpIcon({ name, size = 20, className = "" }: { name: WpIconName; size?: number; className?: string }) {
