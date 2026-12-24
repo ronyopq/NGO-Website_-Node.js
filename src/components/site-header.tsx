@@ -75,6 +75,8 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
   const [searchOpen, setSearchOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [drawerQuery, setDrawerQuery] = useState("");
   const closeTimer = useRef<number | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -105,7 +107,10 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
     let frame = 0;
     const update = () => {
       frame = 0;
-      setScrolled(window.scrollY > 24);
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(scrollable > 0 ? Math.min(1, Math.max(0, y / scrollable)) : 0);
     };
     const onScroll = () => {
       if (frame) return;
@@ -127,11 +132,21 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
         setOpenGroup(null);
         setSearchOpen(false);
         setMobileOpen(false);
+        return;
+      }
+      // Arrow keys walk along the main menu, as a screen-reader or keyboard
+      // user would expect.
+      if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && openGroup !== null) {
+        const next = e.key === "ArrowRight" ? openGroup + 1 : openGroup - 1;
+        if (next >= 0 && next < menu.length) {
+          e.preventDefault();
+          setOpenGroup(next);
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [openGroup, menu.length]);
 
   const open = (i: number) => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
@@ -210,7 +225,7 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
               width={253}
               height={55}
               src={logo}
-              className="h-auto w-[147px] object-contain lg:w-[200px] hxl:w-[253px]"
+              className="site-logo h-auto w-[147px] object-contain lg:w-[200px] hxl:w-[253px]"
             />
           </Link>
 
@@ -226,12 +241,15 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
                     <li key={`${group.id}-${group.label}`} onMouseEnter={() => open(i)}>
                       <MenuLink
                         item={group}
-                        className={`nav-link group/nav relative flex w-max items-center justify-center gap-1 rounded-none px-[10px] text-center text-sm capitalize leading-[26px] transition-all duration-300 3xl:px-[15px] 3xl:text-base ${
+                        className={`nav-link group/nav relative flex w-max items-center justify-center gap-1 rounded-none px-[12px] text-center text-sm capitalize leading-[26px] transition-all duration-300 3xl:px-[16px] 3xl:text-base ${
                           scrolled ? "py-[24px]" : "py-[31px]"
-                        } ${openGroup === i || isCurrent(group.href) ? "text-red-600" : "text-[#0B1411] hover:text-[#0B1411]/70"} ${
+                        } ${openGroup === i || isCurrent(group.href) ? "font-semibold text-red-600" : "text-[#0B1411] hover:text-[#0B1411]/80"} ${
                           group.highlight ? "font-semibold text-red-600" : ""
                         }`}
                         data-active={openGroup === i || isCurrent(group.href) ? "true" : undefined}
+                        aria-expanded={group.children.length > 0 ? openGroup === i : undefined}
+                        aria-haspopup={group.children.length > 0 ? "true" : undefined}
+                        aria-controls={group.children.length > 0 ? `mega-panel-${i}` : undefined}
                       >
                         {group.label}
                         {group.children.length > 0 ? (
@@ -286,38 +304,67 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
           </div>
         </div>
 
-        {/* Search bar */}
+        {/* How far down the page you are — only visible once the bar is stuck. */}
+        <span
+          className="saf-scroll-progress"
+          style={{ ["--saf-progress" as string]: String(progress) }}
+          aria-hidden="true"
+        />
+
+        {/* Search bar — a floating panel with a few starting points */}
         {searchOpen ? (
-          <div className="animate-menu-in absolute left-0 right-0 top-full border-t border-gray-50 bg-white shadow-lg">
-            <form action="/blogs-and-articles" method="get" className="site-container flex items-center gap-3 py-4">
-              <SearchIcon className="h-5 w-5 shrink-0 text-gray-400" />
-              <input
-                ref={searchRef}
-                name="q"
-                type="search"
-                placeholder="Search blogs, insights and news…"
-                className="h-12 w-full bg-transparent text-base text-gray-800 outline-hidden placeholder:text-gray-400/70"
-              />
-              <button
-                type="submit"
-                className="site-btn shrink-0 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-red-900"
-              >
-                Search
-              </button>
-            </form>
+          <div className="saf-search-panel absolute left-0 right-0 top-full z-20">
+            <div className="site-container !max-w-full !px-5 py-5 xl:!px-[32px]">
+              <form action="/blogs-and-articles" method="get" className="flex items-center gap-3">
+                <SearchIcon className="h-5 w-5 shrink-0 text-gray-400" />
+                <input
+                  ref={searchRef}
+                  name="q"
+                  type="search"
+                  placeholder="Search stories, projects, reports…"
+                  aria-label="Search the website"
+                  className="h-12 w-full bg-transparent text-lg text-gray-800 outline-hidden placeholder:text-gray-400/60"
+                />
+                <button
+                  type="submit"
+                  className="site-btn shrink-0 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-red-900"
+                >
+                  Search
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  aria-label="Close search"
+                  className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-50 text-gray-400 transition-colors duration-200 hover:border-red-600 hover:text-red-600 hxl:flex"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </form>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="mr-1 text-xs font-semibold uppercase tracking-[0.1em] text-gray-400">Try</span>
+                {["Impact stories", "Farmers’ Hubs", "Crop insurance", "Reports", "Tenders"].map((term) => (
+                  <Link key={term} href={`/blogs-and-articles?q=${encodeURIComponent(term)}`} className="saf-search-chip" onClick={() => setSearchOpen(false)}>
+                    {term}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         ) : null}
 
-        {/* Mega menu */}
+        {/* Mega menu — a floating glass panel rather than a full-width slab */}
         {active && active.children.length > 0 && !searchOpen ? (
           <div
-            className="animate-menu-in absolute left-0 right-0 top-full hidden border-t border-gray-50 bg-white shadow-xl hxl:block"
+            id={`mega-panel-${openGroup}`}
+            className="mega-panel absolute z-20 hidden hxl:block"
             onMouseEnter={() => openGroup !== null && open(openGroup)}
             onMouseLeave={scheduleClose}
           >
-            <div className="site-container flex gap-[60px] py-10">
+            <div className="site-container flex gap-[56px] !px-8 py-9">
               {active.image ? (
-                <div className="mega-figure w-[320px] shrink-0 overflow-hidden rounded-[12px] 3xl:w-[410px]">
+                <div className="mega-figure w-[320px] shrink-0 overflow-hidden rounded-[14px] 3xl:w-[400px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     key={active.image}
@@ -327,39 +374,43 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
                   />
                   <div className="mega-figure-caption">
                     <span>{active.label}</span>
+                    {active.description ? <em className="mt-1 block text-[12px] font-normal not-italic opacity-80">{active.description}</em> : null}
                   </div>
                 </div>
               ) : active.description ? (
-                <div className="w-[320px] shrink-0 overflow-hidden rounded-[12px] 3xl:w-[410px]">
+                <div className="w-[320px] shrink-0 rounded-[14px] bg-surface p-6 3xl:w-[400px]">
                   <p className="text-sm leading-[22px] text-gray-400">{active.description}</p>
                 </div>
               ) : null}
-              <div className="flex grow flex-col">
+
+              <div className="flex min-w-0 grow flex-col">
                 <MenuLink
                   item={active}
-                  className="mb-5 flex w-fit items-center gap-2 border-b border-gray-50 stroke-red-600 pb-4 text-2xl font-semibold leading-[36px] text-gray-800 transition-all duration-300 hover:text-red-600"
+                  className="mb-5 flex w-fit items-center gap-2 text-xl font-semibold leading-[30px] text-gray-800 transition-colors duration-300 hover:text-red-600"
                 >
                   {active.label}
-                  <ChevronRight />
+                  <ChevronRight className="h-4 w-4 stroke-red-600" />
                 </MenuLink>
-                <div className="grid grid-cols-2 gap-x-10 gap-y-4 xl:grid-cols-3">
+
+                <div className="grid grid-cols-2 gap-x-8 gap-y-5 xl:grid-cols-3">
                   {active.children.map((child, index) =>
                     child.children.length > 0 ? (
                       <div
                         key={`${child.id}-${child.label}`}
-                        className="mega-item flex flex-col gap-2"
+                        className="mega-item flex flex-col gap-1"
                         style={{ animationDelay: `${60 + index * 45}ms` }}
                       >
-                        <p className="text-base font-semibold capitalize leading-[26px] text-gray-800">{child.label}</p>
+                        <p className="mega-col-title mb-1.5">{child.label}</p>
                         {child.children.map((nested) => (
                           <MenuLink
                             key={`${nested.id}-${nested.label}`}
                             item={nested}
-                            className={`mega-link text-sm font-normal capitalize leading-[22px] transition-all duration-300 hover:text-red-600 ${
-                              isCurrent(nested.href) ? "text-red-600" : "text-gray-400"
+                            className={`mega-row text-sm font-normal capitalize leading-[22px] transition-colors duration-200 hover:text-red-600 ${
+                              isCurrent(nested.href) ? "font-semibold text-red-600" : "text-gray-400"
                             }`}
                           >
-                            {nested.label}
+                            <span className="mega-link">{nested.label}</span>
+                            <ChevronRight className="mega-arrow h-3.5 w-3.5" />
                           </MenuLink>
                         ))}
                       </div>
@@ -367,86 +418,147 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
                       <MenuLink
                         key={`${child.id}-${child.label}`}
                         item={child}
-                        className={`mega-item mega-link text-base font-normal capitalize leading-[26px] transition-all duration-300 hover:text-red-600 ${
-                          isCurrent(child.href) ? "text-red-600" : "text-gray-800"
+                        className={`mega-item mega-row text-[15px] font-medium capitalize leading-[24px] transition-colors duration-200 hover:text-red-600 ${
+                          isCurrent(child.href) ? "font-semibold text-red-600" : "text-gray-800"
                         }`}
+                        style={{ animationDelay: `${60 + index * 45}ms` }}
                       >
-                        <span style={{ animationDelay: `${60 + index * 45}ms` }} className="mega-item-inner">
-                          {child.label}
-                        </span>
+                        <span className="mega-link">{child.label}</span>
+                        <ChevronRight className="mega-arrow h-4 w-4" />
                       </MenuLink>
                     ),
                   )}
                 </div>
+
+                <MenuLink item={active} className="mega-viewall mt-7 w-fit">
+                  View all {active.label.toLowerCase()}
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </MenuLink>
               </div>
             </div>
           </div>
         ) : null}
 
-        {/* Mobile drawer */}
+        {/* Mobile drawer — a full-height sheet with search, accordion and CTAs */}
         {mobileOpen ? (
-          <div className="mobile-drawer fixed inset-0 top-[72px] z-10 overflow-y-auto bg-white px-5 pb-10 pt-5 hxl:hidden" data-lenis-prevent>
-            <nav aria-label="Mobile" className="flex flex-col gap-1 text-base text-gray-800">
-              {drawerItems.map((group, index) => (
-                <div
-                  key={`${group.id}-${group.label}`}
-                  className="drawer-item border-b border-gray-50"
-                  style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
-                >
-                  {group.children.length > 0 ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setMobileGroup(mobileGroup === index ? null : index)}
-                        className="flex w-full items-center justify-between py-3 text-left font-medium capitalize"
-                      >
-                        {group.label}
-                        <ChevronDown className={`h-4 w-4 transition ${mobileGroup === index ? "rotate-180" : ""}`} />
-                      </button>
-                      {mobileGroup === index ? (
-                        <div className="flex flex-col gap-2 pb-3 pl-3 text-sm text-gray-400">
-                          <MenuLink item={group} className="capitalize text-gray-800">
+          <div
+            className="mobile-drawer fixed inset-x-0 bottom-0 top-[72px] z-10 overflow-y-auto px-4 pb-10 pt-4 hxl:hidden"
+            data-lenis-prevent
+          >
+            {flags.showSearch ? (
+              <form action="/blogs-and-articles" method="get" className="mb-4 flex items-center gap-2 rounded-full border border-gray-50 bg-white px-4 py-2.5">
+                <SearchIcon className="h-4 w-4 shrink-0 text-gray-400" />
+                <input
+                  name="q"
+                  type="search"
+                  value={drawerQuery}
+                  onChange={(event) => setDrawerQuery(event.target.value)}
+                  placeholder="Search the website…"
+                  aria-label="Search the website"
+                  className="w-full bg-transparent text-sm text-gray-800 outline-hidden placeholder:text-gray-400/70"
+                />
+              </form>
+            ) : null}
+
+            <nav aria-label="Mobile" className="flex flex-col gap-1.5 text-base text-gray-800">
+              {drawerItems
+                .filter((group) => {
+                  if (!drawerQuery.trim()) return true;
+                  const term = drawerQuery.toLowerCase();
+                  const haystack = [group.label, ...group.children.flatMap((c) => [c.label, ...c.children.map((n) => n.label)])]
+                    .join(" ")
+                    .toLowerCase();
+                  return haystack.includes(term);
+                })
+                .map((group, index) => {
+                  const open = mobileGroup === index;
+                  return (
+                    <div
+                      key={`${group.id}-${group.label}`}
+                      className="drawer-item drawer-group"
+                      data-open={open ? "true" : "false"}
+                      style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
+                    >
+                      {group.children.length > 0 ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setMobileGroup(open ? null : index)}
+                            aria-expanded={open}
+                            className="flex w-full items-center justify-between px-3 py-3 text-left font-medium capitalize"
+                          >
                             {group.label}
-                          </MenuLink>
-                          {group.children.map((child) =>
-                            child.children.length > 0 ? (
-                              <div key={`${child.id}-${child.label}`}>
-                                <button
-                                  type="button"
-                                  onClick={() => setMobileChild(mobileChild === child.label ? null : child.label)}
-                                  className="flex w-full items-center justify-between py-1 text-left capitalize"
-                                >
-                                  {child.label}
-                                  <ChevronDown className={`h-3.5 w-3.5 transition duration-200 ${mobileChild === child.label ? "rotate-180" : ""}`} />
-                                </button>
-                                {mobileChild === child.label ? (
-                                  <div className="mt-2 flex flex-col gap-2 border-l border-gray-50 pl-3">
-                                    {child.children.map((nested) => (
-                                      <MenuLink key={`${nested.id}-${nested.label}`} item={nested} className="capitalize">
-                                        {nested.label}
-                                      </MenuLink>
-                                    ))}
-                                  </div>
-                                ) : null}
-                              </div>
-                            ) : (
-                              <MenuLink key={`${child.id}-${child.label}`} item={child} className="capitalize">
-                                {child.label}
+                            <ChevronDown className="drawer-chevron h-4 w-4" />
+                          </button>
+                          {open ? (
+                            <div className="drawer-panel flex flex-col gap-0.5 px-2 pb-3">
+                              <MenuLink item={group} className="drawer-link font-semibold capitalize text-gray-800" data-current={isCurrent(group.href) ? "true" : undefined}>
+                                All {group.label.toLowerCase()}
                               </MenuLink>
-                            ),
-                          )}
-                        </div>
-                      ) : null}
-                    </>
-                  ) : (
-                    <MenuLink item={group} className={`block py-3 font-medium capitalize ${isCurrent(group.href) ? "text-red-600" : ""}`}>
-                      {group.label}
-                    </MenuLink>
-                  )}
-                </div>
-              ))}
+                              {group.children.map((child) =>
+                                child.children.length > 0 ? (
+                                  <div key={`${child.id}-${child.label}`} className="mt-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => setMobileChild(mobileChild === child.label ? null : child.label)}
+                                      aria-expanded={mobileChild === child.label}
+                                      className="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium capitalize text-gray-800"
+                                    >
+                                      {child.label}
+                                      <ChevronDown className={`drawer-chevron h-3.5 w-3.5 ${mobileChild === child.label ? "rotate-180" : ""}`} />
+                                    </button>
+                                    {mobileChild === child.label ? (
+                                      <div className="drawer-panel mt-0.5 flex flex-col gap-0.5 border-l border-gray-50 pl-2 ml-3">
+                                        {child.children.map((nested) => (
+                                          <MenuLink
+                                            key={`${nested.id}-${nested.label}`}
+                                            item={nested}
+                                            className="drawer-link text-sm capitalize text-gray-400"
+                                            data-current={isCurrent(nested.href) ? "true" : undefined}
+                                          >
+                                            {nested.label}
+                                          </MenuLink>
+                                        ))}
+                                      </div>
+                                    ) : null}
+                                  </div>
+                                ) : (
+                                  <MenuLink
+                                    key={`${child.id}-${child.label}`}
+                                    item={child}
+                                    className="drawer-link text-sm capitalize text-gray-400"
+                                    data-current={isCurrent(child.href) ? "true" : undefined}
+                                  >
+                                    {child.label}
+                                  </MenuLink>
+                                ),
+                              )}
+                            </div>
+                          ) : null}
+                        </>
+                      ) : (
+                        <MenuLink
+                          item={group}
+                          className={`drawer-link block px-3 py-3 font-medium capitalize ${isCurrent(group.href) ? "text-red-600" : ""}`}
+                          data-current={isCurrent(group.href) ? "true" : undefined}
+                        >
+                          {group.label}
+                        </MenuLink>
+                      )}
+                    </div>
+                  );
+                })}
             </nav>
+
             <div className="mt-6 flex flex-col gap-3">
+              {flags.showDonateButton ? (
+                <Link
+                  href={flags.donateHref}
+                  className="site-btn drawer-cta flex items-center justify-center gap-2 rounded-full bg-red-600 stroke-white px-6 py-[13px] text-sm font-semibold leading-[22px] text-white transition-colors duration-300 hover:bg-red-900"
+                >
+                  {flags.donateLabel} <ChevronRight />
+                </Link>
+              ) : null}
               {flags.showContactButton ? (
                 <Link
                   href={flags.contactHref}
@@ -455,29 +567,25 @@ export function SiteHeader({ siteName, logo, social, menu, mobileMenu, flags }: 
                   {flags.contactLabel} <ChevronRight />
                 </Link>
               ) : null}
-              {flags.showDonateButton ? (
-                <Link
-                  href={flags.donateHref}
-                  className="site-btn flex items-center justify-center gap-2 rounded-full bg-red-600 stroke-white px-6 py-[13px] text-sm font-semibold leading-[22px] text-white"
-                >
-                  {flags.donateLabel} <ChevronRight />
-                </Link>
-              ) : null}
             </div>
+
             {flags.showSocial && social.length > 0 ? (
-              <div className="mt-6 flex items-center gap-[6px]">
-                {social.map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={s.label}
-                    className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#3FC4A4]"
-                  >
-                    <SocialIcon name={s.label} className="h-[18px] w-[18px]" />
-                  </a>
-                ))}
+              <div className="mt-6">
+                <p className="drawer-section-label mb-3">Follow us</p>
+                <div className="flex items-center gap-2">
+                  {social.map((s) => (
+                    <a
+                      key={s.label}
+                      href={s.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={s.label}
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-50 bg-white text-gray-600 transition-colors duration-200 hover:border-green-600 hover:text-green-800"
+                    >
+                      <SocialIcon name={s.label} className="h-[18px] w-[18px]" />
+                    </a>
+                  ))}
+                </div>
               </div>
             ) : null}
           </div>
